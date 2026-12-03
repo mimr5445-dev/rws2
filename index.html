@@ -25,6 +25,10 @@
         cursor: pointer; transition: background .18s ease, border-color .18s ease;
       }
       button:hover, button:focus-visible { background: #19353b; border-color: #83cabb66; outline: none; }
+      button:disabled { opacity: .4; cursor: default; }
+      #country-panel { position: fixed; z-index: 10; top: 100px; left: 22px; max-width: min(300px, calc(100vw - 70px)); padding: 14px; border: 1px solid #8fc9c533; border-radius: 12px; background: #06111ee8; color: #d8e9e7; }
+      #country-name { display: block; margin: 8px 0; font-size: 18px; }
+      #country-panel small { display: block; color: #afc9c7; line-height: 1.6; }
       #status {
         position: fixed; z-index: 10; left: 22px; bottom: 20px; max-width: min(440px, calc(100vw - 44px));
         color: #afc9c7; font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -53,6 +57,13 @@
         <button id="sanaa-view" type="button">SANAA THEATER</button>
       </nav>
     </header>
+    <section id="country-panel" dir="rtl" aria-label="اختيار الدولة">
+      <small>استكشاف الدول · بيانات محلية</small>
+      <strong id="country-name" role="status" aria-live="polite">انقر على دولة لاختيارها</strong>
+      <button id="focus-country" type="button" disabled>انتقل إلى الدولة</button>
+      <button id="clear-country" type="button">إلغاء التحديد</button>
+      <small>الأسماء بلغة المصدر. الحدود مبسطة وغير رسمية؛ الانتقال يركز على الجزء الرئيسي من الدولة.</small>
+    </section>
     <div id="status" role="status" aria-live="polite">Starting local Earth pack…</div>
     <div id="credit"></div>
     <script type="module" src="/src/browser-main.js"></script>

@@ -1,4 +1,5 @@
-import { Color } from 'cesium';
+import { Color, Cartesian3, Cartographic, Math as CesiumMath, Rectangle, ScreenSpaceEventHandler, ScreenSpaceEventType } from 'cesium';
+import { countryAt, countryPolygons, countryViewBounds } from './offline/countrySelection.js';
 import { createGlobeEngine, cesiumViewerOf } from './engine.js';
 import { createEarthStarter } from './offline/earthStarter.js';
 
@@ -46,6 +47,58 @@ try {
   // This explanatory basemap must remain readable regardless of scene time.
   // Solar lighting can put the initial camera on a nearly black night side.
   viewer.scene.globe.enableLighting = false;
+
+  const selectionName = document.getElementById('country-name');
+  const focusButton = document.getElementById('focus-country');
+  const selectedOutlines = [];
+  let selectedCountry = null;
+  const clearSelection = () => {
+    for (const entity of selectedOutlines) viewer.entities.remove(entity);
+    selectedOutlines.length = 0;
+    selectedCountry = null;
+    selectionName.textContent = 'انقر على دولة لاختيارها';
+    focusButton.disabled = true;
+    viewer.scene.requestRender();
+  };
+  const selectCountry = (feature) => {
+    clearSelection();
+    if (!feature) return;
+    selectedCountry = feature;
+    selectionName.textContent = feature.properties.name || String(feature.id);
+    focusButton.disabled = false;
+    for (const rings of countryPolygons(feature)) {
+      for (const ring of rings) {
+        selectedOutlines.push(viewer.entities.add({
+          polyline: {
+            positions: Cartesian3.fromDegreesArrayHeights(ring.flatMap(([lon, lat]) => [lon, lat, 2500])),
+            width: 3,
+            material: Color.fromCssColorString('#ffe39a'),
+          },
+        }));
+      }
+    }
+    viewer.scene.requestRender();
+  };
+  const selectionInput = new ScreenSpaceEventHandler(viewer.scene.canvas);
+  selectionInput.setInputAction(({ position }) => {
+    const point = viewer.camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
+    if (!point) { clearSelection(); return; }
+    const geographic = Cartographic.fromCartesian(point);
+    selectCountry(countryAt(earth.countries, CesiumMath.toDegrees(geographic.longitude), CesiumMath.toDegrees(geographic.latitude)));
+  }, ScreenSpaceEventType.LEFT_CLICK);
+  focusButton.addEventListener('click', () => {
+    if (!selectedCountry) return;
+    const bounds = countryViewBounds(selectedCountry);
+    if (!bounds) return;
+    viewer.camera.flyTo({
+      destination: Rectangle.fromDegrees(bounds.west, bounds.south, bounds.east, bounds.north),
+      duration: 1.4,
+    });
+  });
+  document.getElementById('clear-country').addEventListener('click', clearSelection);
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted && !selectionInput.isDestroyed()) selectionInput.destroy();
+  });
 
   const worldView = () => camera.flyTo(
     { lon: 0, lat: 17, height: 23_500_000 },
