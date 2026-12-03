@@ -1,0 +1,41 @@
+{
+  "scope": "Post-fix real-browser camera input validation",
+  "browser": {
+    "name": "Chromium",
+    "version": "158.0.8127.0",
+    "headless": true,
+    "webgl": "WebGL 2 with SwiftShader"
+  },
+  "syntheticDomEvent": {
+    "isTrusted": false,
+    "result": "flight completed normally",
+    "coveredBy": "src/render/cesium/inputFlightCancellation.test.mjs"
+  },
+  "wheel": {
+    "result": "cancelled",
+    "cameraMovedDuringInput": true,
+    "flightStillActiveAfterInput": false,
+    "pageErrors": 0,
+    "source": "browser-evidence/validation-results.json"
+  },
+  "drag": {
+    "gesture": "left-button drag, 90 by 50 CSS pixels over 8 steps",
+    "flightActiveBeforeInput": true,
+    "result": "cancelled",
+    "flightStillActiveAfterInput": false,
+    "cameraPoseChanged": true,
+    "pageErrors": 0,
+    "screenshot": false
+  },
+  "renderAndNetwork": {
+    "webgl2": true,
+    "contextLost": false,
+    "renderErrors": 0,
+    "javascriptPageErrors": 0,
+    "failedRequests": 387,
+    "failedRequestGroup": "tile.openstreetmap.org: net::ERR_CONNECTION_CLOSED",
+    "imageryTilesLoaded": false,
+    "terrainProvider": "EllipsoidTerrainProvider"
+  },
+  "testSource": "The wheel result was captured by the full browser validation; the drag result was captured by a separate Playwright run."
+}
