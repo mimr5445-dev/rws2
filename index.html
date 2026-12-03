@@ -25,6 +25,17 @@
         cursor: pointer; transition: background .18s ease, border-color .18s ease;
       }
       button:hover, button:focus-visible { background: #19353b; border-color: #83cabb66; outline: none; }
+      #bookmark-panel { position: fixed; z-index: 12; top: 100px; right: 22px; width: min(290px, calc(100vw - 60px)); max-height: 55vh; overflow: auto; padding: 12px; border: 1px solid #8fc9c533; border-radius: 12px; background: #06111ef5; color: #d8e9e7; }
+      #bookmark-panel summary { cursor: pointer; padding: 4px; font-weight: 600; }
+      #bookmark-panel input { box-sizing: border-box; width: 100%; margin-top: 12px; padding: 10px; background: #102632; border: 1px solid #83cabb66; border-radius: 6px; color: #fff; }
+      #bookmark-panel p { font-size: 12px; line-height: 1.7; color: #afc9c7; }
+      #bookmark-list { padding: 0; list-style: none; }
+      #bookmark-list li { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #8fc9c522; }
+      #bookmark-list li button:first-child { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+      #bookmark-list li button:last-child { flex-shrink: 0; }
+      @media (max-width: 700px) {
+        #bookmark-panel { top: auto; bottom: 125px; right: 12px; max-height: 40vh; }
+      }
       button:disabled { opacity: .4; cursor: default; }
       #country-panel { position: fixed; z-index: 10; top: 100px; left: 22px; max-width: min(300px, calc(100vw - 70px)); padding: 14px; border: 1px solid #8fc9c533; border-radius: 12px; background: #06111ee8; color: #d8e9e7; }
       #country-name { display: block; margin: 8px 0; font-size: 18px; }
@@ -57,6 +68,18 @@
         <button id="sanaa-view" type="button">SANAA THEATER</button>
       </nav>
     </header>
+    <details id="bookmark-panel" dir="rtl">
+      <summary>لقطات الكاميرا المحفوظة</summary>
+      <p>احفظ موضع الكاميرا واتجاهها (حتى 20 لقطة). الحفظ خاص بهذا المتصفح وعنوان الموقع، وليس حسابًا سحابيًا أو فيديو.</p>
+      <label for="bookmark-name">اسم اللقطة</label>
+      <input id="bookmark-name" type="text" maxlength="80" placeholder="مثال: مشهد اليمن من الفضاء" />
+      <button id="save-bookmark" type="button">حفظ الزاوية الحالية</button>
+      <button id="export-bookmarks" type="button">تصدير JSON</button>
+      <button id="import-bookmarks" type="button">استيراد وإضافة</button>
+      <input id="bookmark-file" type="file" accept=".json,application/json" hidden />
+      <p id="bookmark-message" role="status" aria-live="polite">صدّر نسخة احتياطية؛ مسح بيانات المتصفح يحذف الحفظ المحلي. لا تُحفظ الدول المحددة أو طبقات المشهد.</p>
+      <ul id="bookmark-list" aria-label="اللقطات المحفوظة"></ul>
+    </details>
     <section id="country-panel" dir="rtl" aria-label="اختيار الدولة">
       <small>استكشاف الدول · بيانات محلية</small>
       <strong id="country-name" role="status" aria-live="polite">انقر على دولة لاختيارها</strong>
