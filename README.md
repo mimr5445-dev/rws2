@@ -1,5 +1,7 @@
 # Globe Engine
 
+> **Project operations:** New contributors and agents should start with [`AGENTS.md`](AGENTS.md) and [`docs/START-HERE.md`](docs/START-HERE.md). The linked docs contain current state, task ownership, architecture, validation evidence and handoff.
+
 A standalone WGS84 globe, geographic-camera and cinematic scene engine
 extracted from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view)
 at commit `ba0ee94c7e286790c72b596a37c5648d12b4e64f` (MIT). It has no
