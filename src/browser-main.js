@@ -1,3 +1,5 @@
+import { createContentLayer } from './offline/contentLayer.js';
+import { mountContentPanel } from './offline/contentPanel.js';
 import { mountCountrySearch } from './offline/countrySearch.js';
 import { mountToolsPanel } from './offline/toolsPanel.js';
 import { mountBookmarkPanel } from './offline/bookmarkPanel.js';
@@ -40,7 +42,8 @@ try {
 
   const { renderer } = engine;
   const camera = renderer.camera;
-  const playback = mountBookmarkPanel(camera);
+  let content;
+  const playback = mountBookmarkPanel(camera, { beforePlay: () => content?.cancel() });
   const viewer = cesiumViewerOf(renderer);
   toolsPanel.observeScene(viewer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
@@ -54,6 +57,7 @@ try {
   // Solar lighting can put the initial camera on a nearly black night side.
   viewer.scene.globe.enableLighting = false;
 
+  content = mountContentPanel(createContentLayer(viewer), () => playback.stop());
   const selectionName = document.getElementById('country-name');
   const focusButton = document.getElementById('focus-country');
   const selectedOutlines = [];
@@ -68,6 +72,7 @@ try {
   };
   const selectCountry = (feature) => {
     playback.stop();
+    content.cancel();
     clearSelection();
     if (!feature) return;
     selectedCountry = feature;
@@ -91,9 +96,11 @@ try {
     selectionInput.setInputAction(() => playback.stop(), eventType);
   selectionInput.setInputAction(({ position }) => {
     const point = viewer.camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
-    if (!point) { clearSelection(); return; }
+    if (!point) { if (!content.handleClick(null)) clearSelection(); return; }
     const geographic = Cartographic.fromCartesian(point);
-    selectCountry(countryAt(earth.countries, CesiumMath.toDegrees(geographic.longitude), CesiumMath.toDegrees(geographic.latitude)));
+    const location = { lon: CesiumMath.toDegrees(geographic.longitude), lat: CesiumMath.toDegrees(geographic.latitude) };
+    if (content.handleClick(location)) return;
+    selectCountry(countryAt(earth.countries, location.lon, location.lat));
   }, ScreenSpaceEventType.LEFT_CLICK);
   focusButton.addEventListener('click', () => {
     playback.stop();
@@ -125,8 +132,8 @@ try {
       orientation: { heading: 0.12, pitch: -0.72, roll: 0 },
     },
   );
-  document.getElementById('world-view').addEventListener('click', () => { playback.stop(); void worldView(); });
-  document.getElementById('sanaa-view').addEventListener('click', () => { playback.stop(); void sanaaView(); });
+  document.getElementById('world-view').addEventListener('click', () => { playback.stop(); content.cancel(); void worldView(); });
+  document.getElementById('sanaa-view').addEventListener('click', () => { playback.stop(); content.cancel(); void sanaaView(); });
 
   window.globeEngine = engine;
   window.offlineEarthPack = {

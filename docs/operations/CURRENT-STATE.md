@@ -7,7 +7,11 @@
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest delivery — Phase A: local scene preparation
+## Latest delivery — Phase B: explanatory content
+
+Local markers/titles, two-point routes and WGS84 ellipsoid surface measurement now have click-to-create tools, title/color editing, deletion, show/hide, local persistence and validated additive JSON import/export. Content files are separate from camera-bookmark files, not a full Studio/video document. Nearly antipodal measurements are explicitly rejected. Latest verification: **852 full-suite tests**, **37 focused offline tests**, build **168 modules**, all passed. Phone/Vercel visual acceptance, actual deployment and offline browser proof remain pending. See [content-phase session](sessions/RW-20261202-010-scene-content-phase.md). Earlier test results below are historical.
+
+## Previous delivery — Phase A: local scene preparation
 
 Delivery now groups related features into phases per user direction. Phase A adds local source-language country search, bookmark renaming/reordering, sequence preview with transition/hold controls and safe stop/manual-interaction cancellation. Phone tools remain collapsed and non-overlapping. Latest full suite: **843 passed**; latest focused suite: **28 passed**; latest build: **165 modules**, passed. Deployed visual acceptance remains pending. See [phase session](sessions/RW-20261202-009-scene-authoring-phase.md) for exact validation scope and [delivery phases](../roadmap/DELIVERY-PHASES.md) for later planned packages. This is preview, not video export; global timing is session-only.
 
@@ -44,7 +48,7 @@ User confirmed the altitude-related darkness disappeared after disabling atmosph
 | Country borders/place references | **Partial** | Generalized Natural Earth country geometry included. Not authoritative/cadastral; no labels/place-name UI; redistribution review pending. |
 | Offline elevation/terrain | **Not Started** | Ellipsoid only; no elevation samples or terrain tiles in pack. |
 | Satellite imagery | **Not Started** | No raster satellite imagery bundled. Not necessary for first vector-only world overview, but may be considered for licensed regional packs. |
-| Local distance measurement between countries/places | **Partial / product behavior not implemented** | WGS84 distance math exists; user-facing tool and semantics (selected point/capital/centroid/nearest boundary) remain undefined. |
+| Local distance measurement | **Partial / code tested; browser pending** | Two user-selected points measured on WGS84 ellipsoid in Phase B. Not nearest-border, capital, road or terrain distance. Conservative near-antipode rejection; phone acceptance pending. |
 | Optional live providers | **Partial / deferred** | Factories/tests exist, but live results unverified. Not a blocker for offline baseline. |
 | Scene authoring Studio | **Not Started** | Helpers exist; no complete editor. |
 | Universal asset registry | **Partial / provisional** | Subsystem IDs/draw sets exist; no product-wide contract. |

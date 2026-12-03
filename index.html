@@ -42,6 +42,13 @@
       #country-results { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
       #country-search-feedback { font-size: 12px; }
       #country-search-feedback:empty { display: none; }
+      #content-list { list-style: none; padding: 0; margin: 6px 0; }
+      #content-list li { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+      #content-list li span { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
+      #content-color { width: 52px; min-height: 44px; background: transparent; border: 0; }
+      button[aria-pressed="true"] { border-color: #ffe39a; color: #ffe39a; }
+      #content-message { font-size: 12px; color: #afc9c7; }
+      #content-message:empty { display: none; }
       #bookmark-message, #status { font-size: 12px; color: #afc9c7; margin: 6px 0; overflow-wrap: anywhere; }
       #bookmark-message:empty { display: none; }
       #source-details { color: #afc9c7; font-size: 11px; }
@@ -78,6 +85,27 @@
             <button id="focus-country" type="button" disabled>انتقال</button>
             <button id="clear-country" type="button">إلغاء</button>
           </section>
+          <details id="content-panel">
+            <summary>عناصر المشهد</summary>
+            <label for="content-title">العنوان</label>
+            <input id="content-title" type="text" maxlength="80" placeholder="عنوان العنصر" />
+            <div class="actions">
+              <label for="content-color">اللون</label><input id="content-color" type="color" value="#ffe39a" />
+              <button id="add-marker" type="button" aria-pressed="false">علامة</button>
+              <button id="add-route" type="button" aria-pressed="false">مسار نقطتين</button>
+              <button id="add-measurement" type="button" aria-pressed="false">قياس WGS84</button>
+              <button id="cancel-content" type="button">إلغاء الرسم</button>
+              <button id="update-content" type="button" hidden>حفظ التعديل</button>
+              <button id="toggle-content" type="button" aria-pressed="true">إظهار العناصر</button>
+            </div>
+            <div class="actions">
+              <button id="export-content" type="button">تصدير العناصر</button>
+              <button id="import-content" type="button">استيراد وإضافة</button>
+            </div>
+            <input id="content-file" type="file" accept=".json,application/json" hidden />
+            <p id="content-message" role="status" aria-live="polite"></p>
+            <ul id="content-list" aria-label="عناصر المشهد"></ul>
+          </details>
           <details id="bookmark-panel">
             <summary>لقطات الكاميرا</summary>
             <label for="bookmark-name">اسم اللقطة</label>
@@ -101,7 +129,7 @@
             <ul id="bookmark-list" aria-label="اللقطات المحفوظة"></ul>
           </details>
           <div id="status" role="status" aria-live="polite" hidden></div>
-          <details id="source-details"><summary>المصدر</summary><div id="credit"></div></details>
+          <details id="source-details"><summary>المصدر</summary><div id="credit"></div><p>القياس مسافة سطحية على إهليلج WGS84، لا مسافة طريق أو تضاريس. ملفات العناصر مستقلة عن لقطات الكاميرا.</p></details>
         </div>
       </section>
     </main>
