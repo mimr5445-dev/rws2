@@ -1,70 +1,28 @@
-# Agent guidance for globe-engine
+# Agent instructions — RWS2
 
-This repository is a focused extraction of the reusable globe/camera/scene
-engine from God's Eye View. Keep it focused.
+RWS2 is a reusable WGS84 globe, renderer, geographic-camera, and scene runtime extracted from God's Eye View. Its long-term direction is a cinematic animation engine and, later, a video-production studio; the current repository is **not** that finished studio.
 
-## Rules
+## Required entry point
 
-1. **Do not add application systems.** No city/airport/vehicle/aircraft/ship
-   databases, military symbols/models, radio/audio/voice/OpenAI, news,
-   weather, earthquake, fire, CCTV/street-level, place search, or
-   intelligence HUDs. Tests that need such data belong upstream, not here.
-2. **Preserve upstream behavior.** Copy implementations, do not rewrite them
-   from scratch. When a source file mixes engine code with application data,
-   split it surgically and record the change in
-   `docs/source-mapping/UPSTREAM-MANIFEST.md`.
-3. **Keep the scene-document format compatible.** `SCENE_DOCUMENT_VERSION`
-   is 7. Do not add/remove fields to suit a new folder layout. Parse and
-   stringify must remain round-trip safe, and invalid documents must be
-   rejected without executing anything.
-4. **Keep the renderer contract.** New renderer features belong in a
-   contract port and the Cesium adapter, not in ad-hoc globals. Browser
-   code must use the ports; only the adapter's documented escape hatch
-   (`cesiumViewerOf`) may expose Cesium objects.
-5. **Imagery and terrain stay independent.** Never make one require the
-   other, never enable Google Photorealistic 3D Tiles by default, and never
-   mix it with surface imagery by default. Credentials are runtime inputs;
-   never commit keys or personal settings.
-6. **Use the extension boundary for overlays.** `createOverlayLayer()`
-   supplies draw/query/frame/globe/camera/input/effects. Core modules must
-   not import specific overlays.
-7. **Camera must not import UI.** Follow/orbit/zoom/cancellation go through
-   the renderer camera port and the reusable leaf services in
-   `cameraVerbs.js`, `globeJump.js`, `globeFlight.js`, `orbit.js`, and
-   `scenes/cameraMotion.js`.
-8. **Dependencies are pinned and proven.** Runtime dependencies are Cesium
-   `1.138.0` and kdbush `4.0.2`. Do not copy upstream's full package.json,
-   Vue, Pinia, or application libraries. Update the manifest when a
-   dependency or upstream pin changes.
-9. **Secrets/assets.** The only bundled data is the small sky set documented
-   in `THIRD_PARTY_NOTICES.md`. Keep large assets and provider datasets out
-   of Git. Never commit `.env`, tokens, or personal settings.
-10. **Build is not runtime proof.** Run `npm test` and, where a browser is
-    available, exercise the browser harness (`npm run dev`) before claiming
-    rendering/camera/scene success. Keep build, unit/integration, and
-    browser results separate.
+1. Start at [`docs/START-HERE.md`](docs/START-HERE.md), then follow its ordered reading path.
+2. Check [`docs/operations/CURRENT-STATE.md`](docs/operations/CURRENT-STATE.md), [`NEXT-SESSION.md`](docs/operations/NEXT-SESSION.md), active tasks, known issues, and current milestone before planning work.
+3. Read the module boundary and contract for the unit you own. Do not infer authority from a file being easy to edit.
 
-## Layout
+## Operating rules
 
-- `src/geo/`, `src/geoDistance.js`, `src/sky/` — renderer-independent math and
-  sky data/helpers.
-- `src/render/contract/` — the renderer contract and shape checker.
-- `src/render/cesium/` — the Cesium adapter and ports.
-- `src/maps/`, `src/render/cesium/mapImagery.js`, `mapTerrain.js`,
-  `google3d.js` — independent imagery/terrain/photoreal providers.
-- `src/camera.js`, `src/cameraVerbs.js`, `src/globeFlight.js`,
-  `src/globeJump.js`, `src/orbit.js`, `src/scenes/cameraMotion.js` — camera
-  control and cinematic transitions.
-- `src/director/`, `src/scenes/` — scene documents, playback/seek, adapter
-  and scene policy.
-- `src/engine.js` — the public facade and extension boundary.
-- `src/testSupport/` — fake ports/scenes used by the upstream tests.
-- `docs/source-mapping/` — provenance, dependency closure, and changes.
+- Preserve the extraction and behavior already present. Do not rebuild from scratch, broadly redesign, or repeat a proven experiment without a changed condition and a recorded reason.
+- This is a modular JavaScript ES-module project using Cesium, Vite, Node's built-in test runner, and TypeScript declaration files for public contracts. Keep versions and tooling unchanged unless an approved ADR says otherwise.
+- Keep camera/scene logic provider-neutral. Imagery and terrain remain independent. No production-code changes are authorized by a validation-only task.
+- Respect [`docs/team/MODULE-OWNERSHIP.md`](docs/team/MODULE-OWNERSHIP.md). Shared contracts, scene schema, public exports, catalogues, package manifests/lockfiles, and build configuration require explicit integrator ownership.
+- For parallel work, use isolated clones/worktrees provisioned for each agent; never have agents edit one working tree concurrently. Respect the active platform's branch restrictions. Do not create fake owners or assume a shared filesystem is safe.
+- Record significant tests, experiments, failures, and handoffs under `docs/operations/`. Preserve historical reports; update current status by linking to evidence, not by rewriting history.
+- Rendering/WebGL/provider claims require browser evidence. A page HTTP 200, provider object, `npm test`, or build is not proof that tiles decoded and drew. Keep JavaScript, WebGL, HTTP/network, image-render, and terrain-height results distinct.
+- Never commit credentials or tokens; do not print them in logs. Keep provider datasets and large generated artifacts out of Git unless explicitly approved.
+- Keep scene document version 7 compatible unless a reviewed schema-change decision authorizes migration and tests.
+- Do not silently remove or reset existing changes. Never use destructive Git cleanup/reset to hide work.
 
-## Upstream
+## Before edits / handoff
 
-Source: https://github.com/bilawalsidhu/gods-eye-view
-Commit: `ba0ee94c7e286790c72b596a37c5648d12b4e64f`
+Before the first edit, state the task, priority, owned module, allowed/forbidden paths, dependencies, tests, and practical acceptance evidence. If no task is ready, choose the highest-priority unblocked task in the roadmap and task list, within your authority. At completion update `CURRENT-STATE.md`, `NEXT-SESSION.md`, task status, and a session record; mark unverified items as such.
 
-Keep the upstream clone temporary. Do not place a full copy of God's Eye
-View in this repository, and do not modify the upstream repository.
+Detailed processes: [`docs/team/`](docs/team/), [`docs/quality/`](docs/quality/), and [`docs/agent-skills/`](docs/agent-skills/).
