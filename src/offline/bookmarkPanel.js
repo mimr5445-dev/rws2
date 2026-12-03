@@ -1,7 +1,7 @@
 import { createBookmarkSequence, sequenceTiming } from './bookmarkSequence.js';
 import { BOOKMARK_KEY, MAX_BOOKMARKS, MAX_BOOKMARK_BYTES, cameraBookmark, parseBookmarks, serializeBookmarks, bookmarkFlight } from './cameraBookmarks.js';
 
-export function mountBookmarkPanel(camera) {
+export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
   const list = document.getElementById('bookmark-list');
   const message = document.getElementById('bookmark-message');
   const name = document.getElementById('bookmark-name');
@@ -41,6 +41,7 @@ export function mountBookmarkPanel(camera) {
     try {
       resetEdit();
       const timing = sequenceTiming(Number(document.getElementById('sequence-duration').value), Number(document.getElementById('sequence-hold').value));
+      beforePlay();
       await sequence.play(bookmarks, timing);
     } catch (error) { say(error.message); }
   });
