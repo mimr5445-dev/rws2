@@ -38,7 +38,11 @@ try {
   const viewer = cesiumViewerOf(renderer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
   viewer.scene.globe.baseColor = Color.fromCssColorString('#0a2030');
-  viewer.scene.globe.showGroundAtmosphere = true;
+  // Keep the starter map independent of altitude-sensitive atmospheric
+  // scattering. Reintroduce cinematic atmosphere only after visual validation.
+  viewer.scene.globe.showGroundAtmosphere = false;
+  if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.show = false;
+  viewer.scene.fog.enabled = false;
   // This explanatory basemap must remain readable regardless of scene time.
   // Solar lighting can put the initial camera on a nearly black night side.
   viewer.scene.globe.enableLighting = false;
