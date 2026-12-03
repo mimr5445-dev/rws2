@@ -7,6 +7,10 @@
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
+## Latest follow-up — local country interaction
+
+User confirmed the altitude-related darkness disappeared after disabling atmosphere/fog. Local country click selection, source-language names, highlighted outlines and a main-component camera focus button are now implemented. Arabic controls are included; Arabic country-name translation is deferred. Latest full Node suite: **825 passed**; focused offline tests: **10 passed**; production build: **160 modules**. Visual acceptance of selection awaits post-merge Vercel deployment; offline browser acceptance remains open. See [country selection session](sessions/RW-20261202-006-country-selection.md). Earlier pack-baseline results below are historical to that implementation.
+
 ## Status key
 
 - **Verified:** directly exercised in a named environment with command/evidence.
