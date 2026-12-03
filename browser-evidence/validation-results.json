@@ -1,0 +1,935 @@
+{
+  "timestamp": "2026-12-03T00:31:28.329Z",
+  "browser": {
+    "name": "Chromium",
+    "version": "158.0.8127.0",
+    "headless": true
+  },
+  "app": {
+    "http": 200,
+    "initialization": {
+      "title": "Globe Engine",
+      "ready": true,
+      "renderer": "cesium",
+      "contract": "0",
+      "capabilities": 43,
+      "viewer": true,
+      "globeVisible": true,
+      "sceneMode": 3,
+      "terrainProvider": "EllipsoidTerrainProvider",
+      "sky": {
+        "atmosphere": true,
+        "stars": true,
+        "milkyWay": 1,
+        "sun": true,
+        "moon": true,
+        "fog": true,
+        "lighting": false
+      },
+      "manualRender": "ok",
+      "frame": {
+        "mode": "demand",
+        "frames": 89,
+        "rendered": 32,
+        "pendingReasons": [],
+        "holds": [],
+        "suspended": false,
+        "targetFps": 60
+      },
+      "defaultLoop": true,
+      "webgl": {
+        "webgl2": true,
+        "contextLost": false,
+        "maxCubeMapTextureSize": 16384,
+        "maxTextureSize": 8192,
+        "glError": 0,
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "camera": {
+        "lon": 0,
+        "lat": 20.000000000000004,
+        "position": {
+          "x": 26669074.041186333,
+          "y": 0,
+          "z": 9692139.94099347
+        },
+        "direction": {
+          "x": -0.9391173779122372,
+          "y": 0,
+          "z": -0.3435964937295555
+        },
+        "up": {
+          "x": -0.3435964937295555,
+          "y": 2.220446049250313e-16,
+          "z": 0.9391173779122372
+        },
+        "right": {
+          "x": 7.629374770380513e-17,
+          "y": 1,
+          "z": -2.0852594715675397e-16
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.5707963267948966,
+        "roll": 0,
+        "height": 22000000.000000004,
+        "fovy": 0.6926049486499279,
+        "aspectRatio": 1.6,
+        "near": 0.1,
+        "far": 10000000000,
+        "frameIsIdentity": true
+      }
+    }
+  },
+  "webgl": {
+    "webgl2": true,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "maxCubeMap": 16384,
+    "contextLost": false
+  },
+  "camera": {
+    "startToRegion": {
+      "midHeight": 21706179.2064966,
+      "endHeight": 249999.9999999518,
+      "result": "complete"
+    },
+    "zoomOut": {
+      "before": 249999.9999999518,
+      "after": 1099999.9999997215,
+      "result": "complete"
+    },
+    "zoomIn": {
+      "before": 1099999.9999997215,
+      "after": 219999.99999996106,
+      "result": "complete"
+    },
+    "orientation": {
+      "heading": 1.1500000000000004,
+      "pitch": -0.48
+    },
+    "orbit": {
+      "frameIsIdentity": false,
+      "lon": 42.61894969484178,
+      "lat": 13.714364183608014,
+      "height": 161824.47730381106,
+      "heading": 0.7431701822426042,
+      "pitch": -0.5892103154215986
+    },
+    "siteFlight": {
+      "result": "complete",
+      "midFlying": true,
+      "end": {
+        "lon": 45.03299999999999,
+        "lat": 12.799999999999997,
+        "height": 279999.9999999694
+      }
+    },
+    "userCancellation": {
+      "inputAttempts": [
+        "wheel"
+      ],
+      "result": "cancelled",
+      "cancelled": true,
+      "movedByInput": true
+    }
+  },
+  "scene": {
+    "projectVersion": 7,
+    "roundTrip": true,
+    "savedChars": 1047,
+    "queueLength": 1,
+    "shot": {
+      "from": {
+        "lat": 15.3694,
+        "lon": 44.191,
+        "alt": 280000,
+        "heading": 10,
+        "pitch": -50,
+        "roll": 0
+      },
+      "to": {
+        "lat": 12.8,
+        "lon": 45.033,
+        "alt": 220000,
+        "heading": 25,
+        "pitch": -55,
+        "roll": 0
+      },
+      "durationSec": 1.4,
+      "holdSec": 0.3
+    },
+    "result": {
+      "status": "completed",
+      "completedShots": 1
+    },
+    "phases": [
+      {
+        "phase": "selectShot",
+        "scene": "browser-smoke",
+        "shot": "transfer",
+        "index": 0,
+        "total": 1
+      },
+      {
+        "phase": "applyVisual"
+      },
+      {
+        "phase": "applyLayers",
+        "applicationLayers": false
+      },
+      {
+        "phase": "travel",
+        "durationSec": 1.4
+      },
+      {
+        "phase": "settle"
+      },
+      {
+        "phase": "hold",
+        "holdSec": 0.3
+      },
+      {
+        "phase": "completeShot"
+      },
+      {
+        "phase": "complete"
+      },
+      {
+        "phase": "releaseScene"
+      }
+    ],
+    "finalCamera": {
+      "lon": 45.032999999999994,
+      "lat": 12.799999999999995,
+      "height": 219999.99999997995,
+      "heading": 0.4363323129985819,
+      "pitch": -0.9599310885968815
+    }
+  },
+  "independence": {
+    "forbiddenResources": [],
+    "resourceCount": 250,
+    "resources": [
+      "/@vite/client",
+      "/cesium/Assets/IAU2006_XYS/IAU2006_XYS_18.json",
+      "/cesium/Assets/Textures/moonSmall.jpg",
+      "/cesium/Assets/approximateTerrainHeights.json",
+      "/cesium/Widgets/widgets.css",
+      "/cesium/Workers/chunk-4O2ARYS7.js",
+      "/cesium/Workers/chunk-4R6FGUFP.js",
+      "/cesium/Workers/chunk-6WDMPXQ7.js",
+      "/cesium/Workers/chunk-7SLNBIZS.js",
+      "/cesium/Workers/chunk-7U5YNLF3.js",
+      "/cesium/Workers/chunk-BO22JHBX.js",
+      "/cesium/Workers/chunk-D63Z7KKL.js",
+      "/cesium/Workers/chunk-E4YDCSQK.js",
+      "/cesium/Workers/chunk-EOSX23OS.js",
+      "/cesium/Workers/chunk-EY5HOJFQ.js",
+      "/cesium/Workers/chunk-FDOLXORR.js",
+      "/cesium/Workers/chunk-FS42VX2H.js",
+      "/cesium/Workers/chunk-L4OFWHNI.js",
+      "/cesium/Workers/chunk-LK7GEFGB.js",
+      "/cesium/Workers/chunk-LWZHJWYK.js",
+      "/cesium/Workers/chunk-LYBNPUEI.js",
+      "/cesium/Workers/chunk-M5DVYXJJ.js",
+      "/cesium/Workers/chunk-N6XBJBI7.js",
+      "/cesium/Workers/chunk-S2KVL7OJ.js",
+      "/cesium/Workers/chunk-VRAAQ3FS.js",
+      "/cesium/Workers/chunk-XLIJV3YZ.js",
+      "/cesium/Workers/createVerticesFromHeightmap.js",
+      "/cesium/Workers/incrementallyBuildTerrainPicker.js",
+      "/cesium/Workers/transferTypedArrayTest.js",
+      "/node_modules/.vite/deps/cesium.js",
+      "/node_modules/.vite/deps/chunk-6UEGPMI7.js",
+      "/node_modules/.vite/deps/chunk-7D4SUZUM.js",
+      "/node_modules/.vite/deps/chunk-A5HTQJYG.js",
+      "/node_modules/.vite/deps/kdbush.js",
+      "/node_modules/vite/dist/client/env.mjs",
+      "/src/app/atmosphereCompat.js",
+      "/src/app/errors.js",
+      "/src/browser-main.js",
+      "/src/camera.js",
+      "/src/cameraGroundGuard.js",
+      "/src/cameraVerbs.js",
+      "/src/celestialRing.js",
+      "/src/cockpitOrbital.js",
+      "/src/data/bundledJson.js",
+      "/src/data/cameraArrival.js",
+      "/src/data/cameraFraming.js",
+      "/src/data/detectionOcclusion.js",
+      "/src/data/entityRecords.js",
+      "/src/data/followed.js",
+      "/src/data/iconAtlas.js",
+      "/src/data/iconSegment.js",
+      "/src/data/iconSet.js",
+      "/src/data/iconTrueSize.js",
+      "/src/data/local_data/sky/bright_stars.json",
+      "/src/data/local_data/sky/milkyway_nx.webp",
+      "/src/data/local_data/sky/milkyway_ny.webp",
+      "/src/data/local_data/sky/milkyway_nz.webp",
+      "/src/data/local_data/sky/milkyway_px.webp",
+      "/src/data/local_data/sky/milkyway_py.webp",
+      "/src/data/local_data/sky/milkyway_pz.webp",
+      "/src/data/motionModel.js",
+      "/src/data/scenePick.js",
+      "/src/data/spriteOrder.js",
+      "/src/data/viewSheet.js",
+      "/src/director/authoring.js",
+      "/src/director/camera.js",
+      "/src/director/cameraDocument.js",
+      "/src/director/clock.js",
+      "/src/director/document.js",
+      "/src/director/documentFields.js",
+      "/src/director/interactions/document.js",
+      "/src/director/interactions/session.js",
+      "/src/director/packs/manifest.js",
+      "/src/director/packs/session.js",
+      "/src/director/packs/source.js",
+      "/src/director/playback.js",
+      "/src/director/sharing/bundle.js",
+      "/src/director/sharing/lifetime.js",
+      "/src/director/sharing/preview.js",
+      "/src/director/timeline.js",
+      "/src/engine.js",
+      "/src/geo/celestial.js",
+      "/src/geo/ellipsoid.js",
+      "/src/geo/eyeMoves.js",
+      "/src/geo/frames.js",
+      "/src/geo/geodesic.js",
+      "/src/geo/horizon.js",
+      "/src/geo/index.js",
+      "/src/geo/julian.js",
+      "/src/geo/polyline.js",
+      "/src/geo/quaternion.js",
+      "/src/geo/screenCluster.js",
+      "/src/geo/vector.js",
+      "/src/geoDistance.js",
+      "/src/globeFlight.js",
+      "/src/globeInView.js",
+      "/src/globeJump.js",
+      "/src/layers/wind/model.js",
+      "/src/layers/wind/streamlines.js",
+      "/src/locations.js",
+      "/src/maps/attribution.js",
+      "/src/maps/engine.js",
+      "/src/maps/globeEngine.js",
+      "/src/maps/keylessTerrain.js",
+      "/src/maps/startupRoute.js",
+      "/src/maps/terrainRetry.js",
+      "/src/orbit.js",
+      "/src/overlays/canvasPixelRatio.js",
+      "/src/queries/heights.js",
+      "/src/reducedMotion.js",
+      "/src/render/applicationHooks.js",
+      "/src/render/baseTilesets.js",
+      "/src/render/camera/events.js",
+      "/src/render/camera/followTransition.js",
+      "/src/render/cesium/appRenderer.js",
+      "/src/render/cesium/applicationViewer.js",
+      "/src/render/cesium/camera.js",
+      "/src/render/cesium/cameraControls.js",
+      "/src/render/cesium/cameraInput.js",
+      "/src/render/cesium/cardPreviews.js",
+      "/src/render/cesium/commandDrag.js",
+      "/src/render/cesium/common.js",
+      "/src/render/cesium/controlledCamera.js",
+      "/src/render/cesium/credits.js",
+      "/src/render/cesium/ctrlWheelZoom.js",
+      "/src/render/cesium/draw.js",
+      "/src/render/cesium/drawFields.js",
+      "/src/render/cesium/drawHit.js",
+      "/src/render/cesium/drawMeshes.js",
+      "/src/render/cesium/drawModels.js",
+      "/src/render/cesium/drawQuads.js",
+      "/src/render/cesium/drawStreamlines.js",
+      "/src/render/cesium/effects.js",
+      "/src/render/cesium/follow.js",
+      "/src/render/cesium/frame.js",
+      "/src/render/cesium/freeLookLimit.js",
+      "/src/render/cesium/globe.js",
+      "/src/render/cesium/google3d.js",
+      "/src/render/cesium/gpuIcons.js",
+      "/src/render/cesium/heights.js",
+      "/src/render/cesium/iconSetPrimitive.js",
+      "/src/render/cesium/imagery.js",
+      "/src/render/cesium/imageryFrames.js",
+      "/src/render/cesium/imageryLookAhead.js",
+      "/src/render/cesium/input.js",
+      "/src/render/cesium/internals.js",
+      "/src/render/cesium/mapImagery.js",
+      "/src/render/cesium/mapTerrain.js",
+      "/src/render/cesium/nativeClick.js",
+      "/src/render/cesium/pickMemo.js",
+      "/src/render/cesium/ports.js",
+      "/src/render/cesium/quality.js",
+      "/src/render/cesium/query.js",
+      "/src/render/cesium/renderFailure.js",
+      "/src/render/cesium/sceneCommandRelease.js",
+      "/src/render/cesium/sceneOcclusionProbe.js",
+      "/src/render/cesium/sceneRenderer.js",
+      "/src/render/cesium/screenModulation.js",
+      "/src/render/cesium/setBlend.js",
+      "/src/render/cesium/starrySky.js",
+      "/src/render/cesium/terrainTiles.js",
+      "/src/render/cesium/tileRequests.js",
+      "/src/render/cesium/viewers.js",
+      "/src/render/cesium/zoomOutGuard.js",
+      "/src/render/color.js",
+      "/src/render/contract/index.js",
+      "/src/render/creditMarkup.js",
+      "/src/render/input/router.js",
+      "/src/render/input/wheel.js",
+      "/src/render/modelParts.js",
+      "/src/render/motion/iconMotion.js",
+      "/src/render/occlusion/depthProbe.js",
+      "/src/render/recession.js",
+      "/src/render/rendererOf.js",
+      "/src/render/stub/camera.js",
+      "/src/render/stub/index.js",
+      "/src/render/stub/math.js",
+      "/src/render/stub/viewRectangle.js",
+      "/src/render/weather.js",
+      "/src/renderGovernor.js",
+      "/src/renderPace.js",
+      "/src/scenes/cameraMotion.js",
+      "/src/scenes/playbackAdapter.js",
+      "/src/scenes/scenePolicy.js",
+      "/src/scenes/storyTags.js",
+      "/src/scenes/storyThumb.js",
+      "/src/scopeMask.js",
+      "/src/scopeMaskPolicy.js",
+      "/src/share/shareLinkPath.js",
+      "/src/sky/assets.js",
+      "/src/sky/icrf.js",
+      "/src/sky/stars.js",
+      "/src/sources/retryAfter.js",
+      "/src/time/frameWait.js",
+      "/src/time/worldClock.js"
+    ],
+    "appDataGlobals": []
+  },
+  "checks": [
+    {
+      "name": "HTML and JS app initialization",
+      "passed": true,
+      "details": {
+        "title": "Globe Engine",
+        "renderer": "cesium",
+        "contract": "0",
+        "capabilities": 43
+      }
+    },
+    {
+      "name": "WebGL 2 context",
+      "passed": true,
+      "details": {
+        "webgl2": true,
+        "contextLost": false,
+        "maxCubeMapTextureSize": 16384,
+        "maxTextureSize": 8192,
+        "glError": 0,
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      }
+    },
+    {
+      "name": "Cesium default render loop and visible globe",
+      "passed": true,
+      "details": {
+        "loop": true,
+        "visible": true,
+        "frame": {
+          "mode": "demand",
+          "frames": 89,
+          "rendered": 32,
+          "pendingReasons": [],
+          "holds": [],
+          "suspended": false,
+          "targetFps": 60
+        }
+      }
+    },
+    {
+      "name": "terrain provider available",
+      "passed": true,
+      "details": {
+        "provider": "EllipsoidTerrainProvider",
+        "relief": "No external height provider configured in this harness"
+      }
+    },
+    {
+      "name": "sky and surface lighting settings",
+      "passed": true,
+      "details": {
+        "initialSky": {
+          "atmosphere": true,
+          "stars": true,
+          "milkyWay": 1,
+          "sun": true,
+          "moon": true,
+          "fog": true,
+          "lighting": false
+        },
+        "lightingAfterToggle": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "full globe → Sana’a visual flight",
+      "passed": true,
+      "details": {
+        "start": {
+          "lon": 0,
+          "lat": 20.000000000000004,
+          "height": 22000000.000000004
+        },
+        "mid": {
+          "lon": 0.5969763073889172,
+          "lat": 19.937445215338073,
+          "height": 21706179.2064966,
+          "flying": true
+        },
+        "end": {
+          "lon": 44.19099999999999,
+          "lat": 15.369399999999995,
+          "height": 249999.9999999518
+        },
+        "flightResult": "complete"
+      }
+    },
+    {
+      "name": "approach / retreat and heading-pitch state",
+      "passed": true,
+      "details": {
+        "zoomOut": {
+          "before": 249999.9999999518,
+          "after": 1099999.9999997215,
+          "result": "complete"
+        },
+        "zoomIn": {
+          "before": 1099999.9999997215,
+          "after": 219999.99999996106,
+          "result": "complete"
+        },
+        "orientation": {
+          "heading": 1.1500000000000004,
+          "pitch": -0.48,
+          "roll": 0.08000000000000007,
+          "height": 219999.9999999807
+        }
+      }
+    },
+    {
+      "name": "lookAt orbit around Sana’a target",
+      "passed": true,
+      "details": {
+        "frameIsIdentity": false,
+        "lon": 42.61894969484178,
+        "lat": 13.714364183608014,
+        "height": 161824.47730381106,
+        "heading": 0.7431701822426042,
+        "pitch": -0.5892103154215986
+      }
+    },
+    {
+      "name": "Sana’a → Aden transition",
+      "passed": true,
+      "details": {
+        "mid": {
+          "lon": 42.63103439699753,
+          "lat": 13.709786889258682,
+          "height": 162416.06232207565,
+          "flying": true
+        },
+        "end": {
+          "lon": 45.03299999999999,
+          "lat": 12.799999999999997,
+          "height": 279999.9999999694
+        },
+        "result": "complete"
+      }
+    },
+    {
+      "name": "user input cancels in-progress camera flight",
+      "passed": true,
+      "details": {
+        "inputAttempts": [
+          "wheel"
+        ],
+        "before": {
+          "lon": 45.03299999999999,
+          "lat": 12.799999999999997,
+          "height": 279999.9999999694,
+          "flying": true
+        },
+        "after": {
+          "lon": 45.50566202162794,
+          "lat": 14.68707853294983,
+          "height": 178739.23314234536,
+          "flying": false
+        },
+        "flightResult": "cancelled",
+        "movedByInput": true
+      }
+    },
+    {
+      "name": "explicit camera.cancelFlight API settles",
+      "passed": true,
+      "details": {
+        "wasFlying": true,
+        "result": "cancelled",
+        "stillFlying": false
+      }
+    },
+    {
+      "name": "version-7 scene save/import/playback",
+      "passed": true,
+      "details": {
+        "projectVersion": 7,
+        "roundTrip": true,
+        "savedChars": 1047,
+        "queueLength": 1,
+        "shot": {
+          "from": {
+            "lat": 15.3694,
+            "lon": 44.191,
+            "alt": 280000,
+            "heading": 10,
+            "pitch": -50,
+            "roll": 0
+          },
+          "to": {
+            "lat": 12.8,
+            "lon": 45.033,
+            "alt": 220000,
+            "heading": 25,
+            "pitch": -55,
+            "roll": 0
+          },
+          "durationSec": 1.4,
+          "holdSec": 0.3
+        },
+        "result": {
+          "status": "completed",
+          "completedShots": 1
+        },
+        "phases": [
+          {
+            "phase": "selectShot",
+            "scene": "browser-smoke",
+            "shot": "transfer",
+            "index": 0,
+            "total": 1
+          },
+          {
+            "phase": "applyVisual"
+          },
+          {
+            "phase": "applyLayers",
+            "applicationLayers": false
+          },
+          {
+            "phase": "travel",
+            "durationSec": 1.4
+          },
+          {
+            "phase": "settle"
+          },
+          {
+            "phase": "hold",
+            "holdSec": 0.3
+          },
+          {
+            "phase": "completeShot"
+          },
+          {
+            "phase": "complete"
+          },
+          {
+            "phase": "releaseScene"
+          }
+        ],
+        "finalCamera": {
+          "lon": 45.032999999999994,
+          "lat": 12.799999999999995,
+          "height": 219999.99999997995,
+          "heading": 0.4363323129985819,
+          "pitch": -0.9599310885968815
+        }
+      }
+    },
+    {
+      "name": "browser runtime does not load excluded app datasets/services",
+      "passed": true,
+      "details": {
+        "forbiddenResources": [],
+        "resourceCount": 250,
+        "resources": [
+          "/@vite/client",
+          "/cesium/Assets/IAU2006_XYS/IAU2006_XYS_18.json",
+          "/cesium/Assets/Textures/moonSmall.jpg",
+          "/cesium/Assets/approximateTerrainHeights.json",
+          "/cesium/Widgets/widgets.css",
+          "/cesium/Workers/chunk-4O2ARYS7.js",
+          "/cesium/Workers/chunk-4R6FGUFP.js",
+          "/cesium/Workers/chunk-6WDMPXQ7.js",
+          "/cesium/Workers/chunk-7SLNBIZS.js",
+          "/cesium/Workers/chunk-7U5YNLF3.js",
+          "/cesium/Workers/chunk-BO22JHBX.js",
+          "/cesium/Workers/chunk-D63Z7KKL.js",
+          "/cesium/Workers/chunk-E4YDCSQK.js",
+          "/cesium/Workers/chunk-EOSX23OS.js",
+          "/cesium/Workers/chunk-EY5HOJFQ.js",
+          "/cesium/Workers/chunk-FDOLXORR.js",
+          "/cesium/Workers/chunk-FS42VX2H.js",
+          "/cesium/Workers/chunk-L4OFWHNI.js",
+          "/cesium/Workers/chunk-LK7GEFGB.js",
+          "/cesium/Workers/chunk-LWZHJWYK.js",
+          "/cesium/Workers/chunk-LYBNPUEI.js",
+          "/cesium/Workers/chunk-M5DVYXJJ.js",
+          "/cesium/Workers/chunk-N6XBJBI7.js",
+          "/cesium/Workers/chunk-S2KVL7OJ.js",
+          "/cesium/Workers/chunk-VRAAQ3FS.js",
+          "/cesium/Workers/chunk-XLIJV3YZ.js",
+          "/cesium/Workers/createVerticesFromHeightmap.js",
+          "/cesium/Workers/incrementallyBuildTerrainPicker.js",
+          "/cesium/Workers/transferTypedArrayTest.js",
+          "/node_modules/.vite/deps/cesium.js",
+          "/node_modules/.vite/deps/chunk-6UEGPMI7.js",
+          "/node_modules/.vite/deps/chunk-7D4SUZUM.js",
+          "/node_modules/.vite/deps/chunk-A5HTQJYG.js",
+          "/node_modules/.vite/deps/kdbush.js",
+          "/node_modules/vite/dist/client/env.mjs",
+          "/src/app/atmosphereCompat.js",
+          "/src/app/errors.js",
+          "/src/browser-main.js",
+          "/src/camera.js",
+          "/src/cameraGroundGuard.js",
+          "/src/cameraVerbs.js",
+          "/src/celestialRing.js",
+          "/src/cockpitOrbital.js",
+          "/src/data/bundledJson.js",
+          "/src/data/cameraArrival.js",
+          "/src/data/cameraFraming.js",
+          "/src/data/detectionOcclusion.js",
+          "/src/data/entityRecords.js",
+          "/src/data/followed.js",
+          "/src/data/iconAtlas.js",
+          "/src/data/iconSegment.js",
+          "/src/data/iconSet.js",
+          "/src/data/iconTrueSize.js",
+          "/src/data/local_data/sky/bright_stars.json",
+          "/src/data/local_data/sky/milkyway_nx.webp",
+          "/src/data/local_data/sky/milkyway_ny.webp",
+          "/src/data/local_data/sky/milkyway_nz.webp",
+          "/src/data/local_data/sky/milkyway_px.webp",
+          "/src/data/local_data/sky/milkyway_py.webp",
+          "/src/data/local_data/sky/milkyway_pz.webp",
+          "/src/data/motionModel.js",
+          "/src/data/scenePick.js",
+          "/src/data/spriteOrder.js",
+          "/src/data/viewSheet.js",
+          "/src/director/authoring.js",
+          "/src/director/camera.js",
+          "/src/director/cameraDocument.js",
+          "/src/director/clock.js",
+          "/src/director/document.js",
+          "/src/director/documentFields.js",
+          "/src/director/interactions/document.js",
+          "/src/director/interactions/session.js",
+          "/src/director/packs/manifest.js",
+          "/src/director/packs/session.js",
+          "/src/director/packs/source.js",
+          "/src/director/playback.js",
+          "/src/director/sharing/bundle.js",
+          "/src/director/sharing/lifetime.js",
+          "/src/director/sharing/preview.js",
+          "/src/director/timeline.js",
+          "/src/engine.js",
+          "/src/geo/celestial.js",
+          "/src/geo/ellipsoid.js",
+          "/src/geo/eyeMoves.js",
+          "/src/geo/frames.js",
+          "/src/geo/geodesic.js",
+          "/src/geo/horizon.js",
+          "/src/geo/index.js",
+          "/src/geo/julian.js",
+          "/src/geo/polyline.js",
+          "/src/geo/quaternion.js",
+          "/src/geo/screenCluster.js",
+          "/src/geo/vector.js",
+          "/src/geoDistance.js",
+          "/src/globeFlight.js",
+          "/src/globeInView.js",
+          "/src/globeJump.js",
+          "/src/layers/wind/model.js",
+          "/src/layers/wind/streamlines.js",
+          "/src/locations.js",
+          "/src/maps/attribution.js",
+          "/src/maps/engine.js",
+          "/src/maps/globeEngine.js",
+          "/src/maps/keylessTerrain.js",
+          "/src/maps/startupRoute.js",
+          "/src/maps/terrainRetry.js",
+          "/src/orbit.js",
+          "/src/overlays/canvasPixelRatio.js",
+          "/src/queries/heights.js",
+          "/src/reducedMotion.js",
+          "/src/render/applicationHooks.js",
+          "/src/render/baseTilesets.js",
+          "/src/render/camera/events.js",
+          "/src/render/camera/followTransition.js",
+          "/src/render/cesium/appRenderer.js",
+          "/src/render/cesium/applicationViewer.js",
+          "/src/render/cesium/camera.js",
+          "/src/render/cesium/cameraControls.js",
+          "/src/render/cesium/cameraInput.js",
+          "/src/render/cesium/cardPreviews.js",
+          "/src/render/cesium/commandDrag.js",
+          "/src/render/cesium/common.js",
+          "/src/render/cesium/controlledCamera.js",
+          "/src/render/cesium/credits.js",
+          "/src/render/cesium/ctrlWheelZoom.js",
+          "/src/render/cesium/draw.js",
+          "/src/render/cesium/drawFields.js",
+          "/src/render/cesium/drawHit.js",
+          "/src/render/cesium/drawMeshes.js",
+          "/src/render/cesium/drawModels.js",
+          "/src/render/cesium/drawQuads.js",
+          "/src/render/cesium/drawStreamlines.js",
+          "/src/render/cesium/effects.js",
+          "/src/render/cesium/follow.js",
+          "/src/render/cesium/frame.js",
+          "/src/render/cesium/freeLookLimit.js",
+          "/src/render/cesium/globe.js",
+          "/src/render/cesium/google3d.js",
+          "/src/render/cesium/gpuIcons.js",
+          "/src/render/cesium/heights.js",
+          "/src/render/cesium/iconSetPrimitive.js",
+          "/src/render/cesium/imagery.js",
+          "/src/render/cesium/imageryFrames.js",
+          "/src/render/cesium/imageryLookAhead.js",
+          "/src/render/cesium/input.js",
+          "/src/render/cesium/internals.js",
+          "/src/render/cesium/mapImagery.js",
+          "/src/render/cesium/mapTerrain.js",
+          "/src/render/cesium/nativeClick.js",
+          "/src/render/cesium/pickMemo.js",
+          "/src/render/cesium/ports.js",
+          "/src/render/cesium/quality.js",
+          "/src/render/cesium/query.js",
+          "/src/render/cesium/renderFailure.js",
+          "/src/render/cesium/sceneCommandRelease.js",
+          "/src/render/cesium/sceneOcclusionProbe.js",
+          "/src/render/cesium/sceneRenderer.js",
+          "/src/render/cesium/screenModulation.js",
+          "/src/render/cesium/setBlend.js",
+          "/src/render/cesium/starrySky.js",
+          "/src/render/cesium/terrainTiles.js",
+          "/src/render/cesium/tileRequests.js",
+          "/src/render/cesium/viewers.js",
+          "/src/render/cesium/zoomOutGuard.js",
+          "/src/render/color.js",
+          "/src/render/contract/index.js",
+          "/src/render/creditMarkup.js",
+          "/src/render/input/router.js",
+          "/src/render/input/wheel.js",
+          "/src/render/modelParts.js",
+          "/src/render/motion/iconMotion.js",
+          "/src/render/occlusion/depthProbe.js",
+          "/src/render/recession.js",
+          "/src/render/rendererOf.js",
+          "/src/render/stub/camera.js",
+          "/src/render/stub/index.js",
+          "/src/render/stub/math.js",
+          "/src/render/stub/viewRectangle.js",
+          "/src/render/weather.js",
+          "/src/renderGovernor.js",
+          "/src/renderPace.js",
+          "/src/scenes/cameraMotion.js",
+          "/src/scenes/playbackAdapter.js",
+          "/src/scenes/scenePolicy.js",
+          "/src/scenes/storyTags.js",
+          "/src/scenes/storyThumb.js",
+          "/src/scopeMask.js",
+          "/src/scopeMaskPolicy.js",
+          "/src/share/shareLinkPath.js",
+          "/src/sky/assets.js",
+          "/src/sky/icrf.js",
+          "/src/sky/stars.js",
+          "/src/sources/retryAfter.js",
+          "/src/time/frameWait.js",
+          "/src/time/worldClock.js"
+        ],
+        "appDataGlobals": []
+      }
+    }
+  ],
+  "errors": {
+    "pageErrors": [],
+    "renderErrors": [],
+    "consoleErrorCount": 387,
+    "consoleWarningCount": 1,
+    "consoleSamples": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+      }
+    ],
+    "failedRequestCount": 387,
+    "failedRequestGroups": {
+      "tile.openstreetmap.org :: net::ERR_CONNECTION_CLOSED": 387
+    },
+    "failedRequestSamples": [
+      {
+        "url": "https://tile.openstreetmap.org/1/0/0.png",
+        "error": "net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "url": "https://tile.openstreetmap.org/1/0/1.png",
+        "error": "net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "url": "https://tile.openstreetmap.org/1/1/0.png",
+        "error": "net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "url": "https://tile.openstreetmap.org/1/1/1.png",
+        "error": "net::ERR_CONNECTION_CLOSED"
+      },
+      {
+        "url": "https://tile.openstreetmap.org/0/0/0.png",
+        "error": "net::ERR_CONNECTION_CLOSED"
+      }
+    ],
+    "httpErrors": []
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "version": 7,
+  "scenes": [
+    {
+      "id": "browser-smoke",
+      "title": "Sana’a to Aden",
+      "anchors": [
+        {
+          "id": "sanaa",
+          "title": "Sana’a",
+          "lat": 15.3694,
+          "lon": 44.191,
+          "alt": 280000,
+          "altitudeReference": "ellipsoid"
+        },
+        {
+          "id": "aden",
+          "title": "Aden",
+          "lat": 12.8,
+          "lon": 45.033,
+          "alt": 220000,
+          "altitudeReference": "ellipsoid"
+        }
+      ],
+      "shots": [
+        {
+          "id": "transfer",
+          "title": "Southern transfer",
+          "durationSec": 1.4,
+          "holdSec": 0.3,
+          "camera": {
+            "anchorId": "aden",
+            "heading": 25,
+            "pitch": -55,
+            "roll": 0
+          },
+          "move": {
+            "from": {
+              "anchorId": "sanaa",
+              "heading": 10,
+              "pitch": -50,
+              "roll": 0
+            },
+            "easing": "linear"
+          }
+        }
+      ]
+    }
+  ]
+}
