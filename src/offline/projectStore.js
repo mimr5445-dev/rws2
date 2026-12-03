@@ -10,10 +10,17 @@ export function normalizeProject(value) {
     throw new Error('صيغة المشروع أو اسمه غير صالح.');
   const bookmarks = parseBookmarks(serializeBookmarks(value.bookmarks));
   const items = parseContent(serializeContent(value.items));
+  const ids = new Set(items.map(item => item.id));
+  if (bookmarks.some(shot => shot.contentIds?.some(id => !ids.has(id))))
+    throw new Error('تحتوي لقطة على عنصر غير موجود في المشروع.');
   const timing = sequenceTiming(value.timing?.durationS, value.timing?.holdS);
   return { format: 'rws2-project', version: 1, name: value.name.trim(), bookmarks, items, timing, contentVisible: value.contentVisible };
 }
-export function serializeProject(value) { return JSON.stringify(normalizeProject(value), null, 2); }
+export function serializeProject(value) {
+  const text = JSON.stringify(normalizeProject(value), null, 2);
+  if (new TextEncoder().encode(text).length > MAX_PROJECT_BYTES) throw new Error('حجم ملف المشروع أكبر من المسموح.');
+  return text;
+}
 export function parseProject(text) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_PROJECT_BYTES) throw new Error('حجم ملف المشروع أكبر من المسموح.');
   let value;

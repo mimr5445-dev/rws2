@@ -1,10 +1,15 @@
 import { CONTENT_KEY, MAX_ITEMS, MAX_CONTENT_BYTES, contentItem, createContentDraft, parseContent, serializeContent, surfaceDistance } from './sceneContent.js';
 
+export function itemsForShot(items, ids) {
+  if (ids === null) return items;
+  return items.filter(item => ids.has(item.id));
+}
+
 export function mountContentPanel(layer, stopPlayback, projectStore) {
   const get = (id) => document.getElementById(id);
   const message = get('content-message'), title = get('content-title'), color = get('content-color');
   const draft = createContentDraft();
-  let items = [], editing = null, visible = true;
+  let items = [], editing = null, visible = true, previewIds = null;
   const say = (text) => { message.textContent = text; };
   try {
     if (projectStore) { const project = projectStore.get(); items = project.items; visible = project.contentVisible; }
@@ -12,14 +17,17 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
   } catch { say('تعذّر تحميل العناصر المحلية. يمكنك استيراد نسخة احتياطية.'); }
   const persist = () => {
     try {
-      if (projectStore) { if (!projectStore.update({ items, contentVisible: visible })) throw new Error('storage'); }
+      if (projectStore) {
+        const valid = new Set(items.map(item => item.id));
+        const bookmarks = projectStore.get().bookmarks.map(shot => shot.contentIds === undefined ? shot : { ...shot, contentIds: shot.contentIds.filter(id => valid.has(id)) });
+        if (!projectStore.update({ items, contentVisible: visible, bookmarks })) throw new Error('storage'); }
       else localStorage.setItem(CONTENT_KEY, serializeContent(items));
       say('حُفظت العناصر محليًا.');
     }
     catch { say('تعذّر الحفظ الدائم؛ صدّر العناصر قبل إغلاق الصفحة.'); }
   };
   const render = () => {
-    layer.render(items, draft.start, visible);
+    layer.render(itemsForShot(items, previewIds), draft.start, visible);
     const list = get('content-list');
     list.replaceChildren();
     for (const [index, item] of items.entries()) {
@@ -30,7 +38,7 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
       edit.type = 'button'; edit.textContent = 'تعديل';
       edit.setAttribute('aria-label', `تعديل: ${item.title}`);
       edit.addEventListener('click', () => {
-        draft.setMode('select'); editing = index;
+        stopPlayback(); draft.setMode('select'); editing = index;
         title.value = item.title; color.value = item.color;
         get('update-content').hidden = false;
         say('عدّل العنوان واللون ثم احفظ التعديل.');
@@ -40,7 +48,7 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
       remove.type = 'button'; remove.textContent = 'حذف';
       remove.setAttribute('aria-label', `حذف: ${item.title}`);
       remove.addEventListener('click', () => {
-        items.splice(index, 1); editing = null; get('update-content').hidden = true;
+        stopPlayback(); items.splice(index, 1); editing = null; get('update-content').hidden = true;
         persist(); render();
       });
       row.append(label, edit, remove); list.append(row);
@@ -63,12 +71,13 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
   get('update-content').addEventListener('click', () => {
     try {
       if (editing === null) return;
+      stopPlayback();
       items[editing] = contentItem({ ...items[editing], title: title.value, color: color.value });
       editing = null; get('update-content').hidden = true; persist(); render();
     } catch (error) { say(error.message); }
   });
   get('toggle-content').addEventListener('click', () => {
-    visible = !visible;
+    stopPlayback(); visible = !visible;
     get('toggle-content').setAttribute('aria-pressed', String(visible));
     draft.setMode('select'); persist(); render();
   });
@@ -88,6 +97,7 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
       const incoming = parseContent(await file.text());
       if (incoming.length + items.length > MAX_ITEMS) throw new Error('الاستيراد يتجاوز حد 100 عنصر.');
       // Re-key imported items, so repeated imports cannot collide with existing IDs.
+      stopPlayback();
       const additions = incoming.map((item) => ({ ...item, id: crypto.randomUUID() }));
       items.push(...additions); draft.setMode('select'); editing = null; get('update-content').hidden = true;
       persist(); render();
@@ -96,11 +106,13 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
   render();
   projectStore?.subscribe((project, reason) => {
     if (reason !== 'replace') return;
-    draft.setMode('select'); editing = null; get('update-content').hidden = true;
+    draft.setMode('select'); editing = null; previewIds = null; get('update-content').hidden = true;
     items = project.items; visible = project.contentVisible;
     title.value = ''; color.value = '#ffe39a'; say(''); render();
   });
   return {
+    previewShot(shot) { previewIds = shot?.contentIds === undefined ? null : new Set(shot.contentIds); render(); },
+    clearPreview() { previewIds = null; render(); },
     cancel() { draft.setMode('select'); render(); },
     handleClick(point) {
       if (draft.mode === 'select') return false;

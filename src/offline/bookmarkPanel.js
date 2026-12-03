@@ -1,7 +1,8 @@
+import { serializeProject } from './projectStore.js';
 import { createBookmarkSequence, sequenceTiming } from './bookmarkSequence.js';
 import { BOOKMARK_KEY, MAX_BOOKMARKS, MAX_BOOKMARK_BYTES, cameraBookmark, parseBookmarks, serializeBookmarks, bookmarkFlight } from './cameraBookmarks.js';
 
-export function mountBookmarkPanel(camera, { beforePlay = () => {}, projectStore } = {}) {
+export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () => {}, onPlaybackEnd = () => {}, projectStore } = {}) {
   const list = document.getElementById('bookmark-list');
   const message = document.getElementById('bookmark-message');
   const name = document.getElementById('bookmark-name');
@@ -15,6 +16,7 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, projectStore
     document.getElementById('cancel-bookmark-edit').hidden = true;
     document.getElementById('save-bookmark').disabled = bookmarks.length >= MAX_BOOKMARKS;
     document.getElementById('shot-timing').hidden = true;
+    document.getElementById('shot-content').hidden = true;
   };
   const say = (text) => { message.textContent = text; };
   try {
@@ -50,6 +52,7 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, projectStore
   });
   const sequence = createBookmarkSequence(camera, {
     onState(state) {
+      if (state.playing) onShot(bookmarks[state.index]); else onPlaybackEnd();
       say(state.playing ? `تشغيل ${state.index + 1}/${state.count}: ${state.name}` :
         state.reason === 'complete' ? 'اكتمل عرض اللقطات.' : state.reason === 'error' ? 'تعذّر إكمال العرض.' : 'توقف العرض.');
       render();
@@ -104,6 +107,16 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, projectStore
         const defaultTiming = projectStore?.get().timing ?? { durationS: 2, holdS: 2 };
         document.getElementById('shot-duration').value = String(bookmark.durationS ?? defaultTiming.durationS);
         document.getElementById('shot-hold').value = String(bookmark.holdS ?? defaultTiming.holdS);
+        const choices = document.getElementById('shot-content-list');
+        choices.replaceChildren();
+        for (const item of projectStore?.get().items ?? []) {
+          const label = document.createElement('label'), input = document.createElement('input');
+          input.type = 'checkbox'; input.value = item.id;
+          input.checked = bookmark.contentIds === undefined || bookmark.contentIds.includes(item.id);
+          label.append(input, document.createTextNode(item.title)); choices.append(label);
+        }
+        document.getElementById('shot-content-custom').checked = bookmark.contentIds !== undefined;
+        document.getElementById('shot-content').hidden = !projectStore;
         document.getElementById('shot-timing').hidden = false;
         document.getElementById('save-bookmark').textContent = 'تحديث اللقطة';
         document.getElementById('save-bookmark').disabled = false;
@@ -141,7 +154,13 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, projectStore
       if (sequence.playing) return;
       if (editingIndex !== null) {
         const timing = sequenceTiming(Number(document.getElementById('shot-duration').value), Number(document.getElementById('shot-hold').value));
-        bookmarks[editingIndex] = cameraBookmark(name.value, { ...bookmarks[editingIndex], ...timing });
+        const contentIds = projectStore && document.getElementById('shot-content-custom').checked
+          ? [...document.querySelectorAll('#shot-content-list input:checked')].map(input => input.value) : undefined;
+        const updated = cameraBookmark(name.value, { ...bookmarks[editingIndex], ...timing, contentIds });
+        const candidate = bookmarks.map((shot, index) => index === editingIndex ? updated : shot);
+        if (projectStore) serializeProject({ ...projectStore.get(), bookmarks: candidate });
+        else serializeBookmarks(candidate);
+        bookmarks[editingIndex] = updated;
       }
       else {
         if (bookmarks.length >= MAX_BOOKMARKS) throw new Error('الحد الأقصى 20 لقطة.');
@@ -175,14 +194,16 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, projectStore
       // Import is additive, never silently replaces the user's existing shots.
       if (incoming.length + bookmarks.length > MAX_BOOKMARKS) throw new Error('الاستيراد يتجاوز الحد: 20 لقطة. احذف بعض اللقطات أولًا.');
       resetEdit();
-      bookmarks.push(...incoming);
+      // Standalone camera files have no associated item definitions; avoid dangling IDs.
+      bookmarks.push(...incoming.map(({ contentIds, ...shot }) => shot));
       persist();
+      if (incoming.some(shot => shot.contentIds !== undefined)) say('تم استيراد الزوايا دون اختيارات العناصر؛ استخدم ملف المشروع لنقلها.');
       render();
     } catch (error) { say(error.message); }
   });
   render();
   projectStore?.subscribe((project, reason) => {
-    if (reason !== 'replace') return;
+    if (reason !== 'replace') { bookmarks = project.bookmarks; return; }
     sequence.stop(); bookmarks = project.bookmarks; loadTiming(project.timing); resetEdit(); render();
   });
   return { stop: () => sequence.stop() };

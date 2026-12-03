@@ -16,5 +16,8 @@ Each phase needs automated checks, explicit limitations, one coherent PR and pos
 ## Phase D — Unified project and timing (implemented; deployed acceptance pending)
 One project name/file/localStorage snapshot combines camera poses/order/per-shot and default timing plus a shared authored-content layer/visibility. Preserve/migrate old sections, validate complete imports before explicit inline confirmation, allow session-only undo. Legacy part files remain supported. See [phase record](../operations/sessions/RW-20261202-012-unified-project-phase.md). Headless export/import/undo/playback passed; user-device/legal acceptance remains open. Not per-shot content tracks, FOV or encoded video.
 
+## Phase E — Per-shot content selection (implemented; deployed acceptance pending)
+During sequence playback each shot inherits all shared items or chooses a subset including none. Selection persists in unified project files, and deleting an item prunes references. This is not independent per-shot definitions. See [phase record](../operations/sessions/RW-20261202-013-shot-content-phase.md).
+
 ## Later candidates (not implemented)
-Per-shot content tracks and richer timeline editing; separately scoped video encoding with browser capability/performance/output acceptance. Do not infer support from unified JSON or sequence preview.
+Independent per-shot content tracks and richer timeline editing; separately scoped video encoding with browser capability/performance/output acceptance. Do not infer support from unified JSON or sequence preview.

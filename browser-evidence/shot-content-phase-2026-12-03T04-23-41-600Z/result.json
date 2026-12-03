@@ -1,0 +1,157 @@
+{
+  "status": "PASS",
+  "testedAt": "2026-12-03T04:24:38.089Z",
+  "browser": "158.0.8127.0",
+  "webSecurityDisabled": false,
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "method": "fresh context, cache disabled by Playwright routing; all off-origin HTTP(S) requests aborted; local server allowed; service workers blocked",
+  "checks": [
+    "cold-start-local-assets",
+    "tools-reserve-map-space",
+    "marker-created-from-map",
+    "unified-project-export-confirm-import-undo",
+    "per-shot-timing-and-playback",
+    "empty-shot-content-export-import",
+    "png-download",
+    "wheel-zoom",
+    "drag-rotate",
+    "content-reload",
+    "project-name-and-timing-reload",
+    "world-sanaa-controls"
+  ],
+  "external": [],
+  "errors": [],
+  "requests": [
+    {
+      "url": "http://127.0.0.1:4180/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Widgets/widgets.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/contract-BF5uEQ-Q.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/index-Co_HQdHy.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Cesium.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/countries-50m.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/approximateTerrainHeights.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/IAU2006_XYS/IAU2006_XYS_18.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/bright_stars-DPiDMsa5.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nx--77adsG5.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_py-DK_RQ1bz.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_ny-31nO3QIg.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_pz-BjHR6wSm.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nz-CRH9qMp4.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/moonSmall.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Widgets/widgets.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/contract-BF5uEQ-Q.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/index-Co_HQdHy.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Cesium.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/countries-50m.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/approximateTerrainHeights.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/IAU2006_XYS/IAU2006_XYS_18.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/bright_stars-DPiDMsa5.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nx--77adsG5.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_py-DK_RQ1bz.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_ny-31nO3QIg.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_pz-BjHR6wSm.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nz-CRH9qMp4.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/moonSmall.jpg",
+      "status": 200
+    }
+  ]
+}

@@ -49,7 +49,7 @@ try {
     getItem: (key) => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
   });
   let content;
-  const playback = mountBookmarkPanel(camera, { beforePlay: () => content?.cancel(), projectStore });
+  const playback = mountBookmarkPanel(camera, { beforePlay: () => content?.cancel(), onShot: (shot) => content?.previewShot(shot), onPlaybackEnd: () => content?.clearPreview(), projectStore });
   const viewer = cesiumViewerOf(renderer);
   toolsPanel.observeScene(viewer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');

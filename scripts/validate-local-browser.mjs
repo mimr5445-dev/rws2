@@ -10,7 +10,7 @@ const { chromium: playwright } = require('playwright-core');
 const chromium = (await import(pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default;
 const base = process.env.LOCAL_TEST_URL ?? 'http://127.0.0.1:4180';
 const origin = new URL(base).origin;
-const output = resolve(process.env.BROWSER_EVIDENCE ?? `browser-evidence/project-phase-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+const output = resolve(process.env.BROWSER_EVIDENCE ?? `browser-evidence/shot-content-phase-${new Date().toISOString().replace(/[:.]/g, '-')}`);
 await mkdir(output, { recursive: true });
 const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args.filter((arg) => !['--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(arg)), headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block', acceptDownloads: true });
@@ -64,6 +64,8 @@ try {
   await page.locator('#bookmark-list button').filter({ hasText: 'تعديل' }).click();
   await page.locator('#shot-duration').fill('1');
   await page.locator('#shot-hold').fill('0');
+  await page.locator('#shot-content-custom').check();
+  await page.locator('#shot-content-list input').uncheck();
   await page.locator('#save-bookmark').click();
   await page.locator('#project-panel summary').click();
   await page.locator('#project-name').fill('Local test project');
@@ -79,6 +81,7 @@ try {
   assert.equal(project.items.length, 1);
   assert.equal(project.bookmarks[0].durationS, 1);
   assert.equal(project.bookmarks[0].holdS, 0);
+  assert.deepEqual(project.bookmarks[0].contentIds, []);
   await page.locator('#new-project').click();
   assert.equal(await page.locator('#content-list li').count(), 1, 'new requires confirmation');
   await page.locator('#confirm-project-import').click();
@@ -94,7 +97,7 @@ try {
   assert.equal(await page.locator('#bookmark-list li').count(), 1);
   await page.locator('#play-bookmarks').click();
   await page.waitForFunction(() => document.getElementById('stop-bookmarks').disabled);
-  checks.push('unified-project-export-confirm-import-undo', 'per-shot-timing-and-playback');
+  checks.push('unified-project-export-confirm-import-undo', 'per-shot-timing-and-playback', 'empty-shot-content-export-import');
   await page.locator('#output-panel summary').click();
   const downloaded = page.waitForEvent('download', { timeout: 30000 });
   await page.locator('#export-png').click();
@@ -122,6 +125,7 @@ try {
   assert.equal(restoredProject.name, 'Local test project');
   assert.equal(restoredProject.bookmarks[0].durationS, 1);
   assert.equal(restoredProject.bookmarks[0].holdS, 0);
+  assert.deepEqual(restoredProject.bookmarks[0].contentIds, []);
   checks.push('content-reload', 'project-name-and-timing-reload');
   await page.locator('#world-view').click();
   await page.waitForFunction(() => Math.abs(window.globeEngine.renderer.camera.pose().height - 23500000) < 1000);
