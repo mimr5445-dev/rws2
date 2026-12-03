@@ -7,7 +7,11 @@
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest delivery — Phase F: local WebM sequence recording
+## Latest delivery — Phase G: video reliability
+
+Recording uses a frozen project snapshot, renders first-shot content before creating the capture stream, cancels on scene/project changes and handles resize/early encoder termination without a partial download. **878 full / 63 focused tests**, **171 build modules** passed. Fresh packaged Chromium run and independent FFmpeg decode verified the first encoded frame excludes the test marker and contains credits, and the final frame differs; cancellation during preparation and active recording passed. One concurrent-load HTML-video timing assertion failed in an intermediate run and the harness was made independent of its wall-clock scheduling; that evidence is retained. See [phase record](sessions/RW-20261202-015-video-reliability-phase.md). No physical phone/Vercel or universal playback guarantee.
+
+## Previous delivery — Phase F: local WebM sequence recording
 
 Real-time browser recording of the scene with credits and per-shot filters; WebM support is browser-dependent. At most 120 s planned sequence, 100 MB recorded data, scene scaled to ≤1280×720 plus footer, target 24 fps, no audio/MP4/4K guarantee. Cancel or interruption discards partial files. **871 full / 56 focused tests**, **171 build modules** passed; final headless browser produced and decoded a changing WebM with 32 local responses and no observed external attempts/errors. A black time-zero decoded sample and later visible frames were observed. Physical phone and Vercel not verified. See [phase record](sessions/RW-20261202-014-local-video-phase.md).
 

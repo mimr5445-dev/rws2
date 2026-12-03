@@ -1,0 +1,3 @@
+# Final video reliability browser evidence
+
+`result.json` records the exact assertions and all HTTP responses. Fresh 390×844 headless Chromium 158/SwiftShader context, service workers blocked, routing disables cache and aborts off-origin HTTP(S). `sequence.webm` is the actual silent downloaded test video. QA-only FFmpeg 9.0.2 independently extracted `first-frame.png` from the encoded file: the world/credits are visible and the first shot's excluded synthetic marker is absent. The test compares first and last decoded frames to verify scene motion, and checks cancellation during preparation and during active recording without a download. Not physical-device/Vercel acceptance or whole-machine network isolation.
