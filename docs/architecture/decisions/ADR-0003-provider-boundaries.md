@@ -7,4 +7,4 @@
 - **Evidence:** `src/render/contract/globe.d.ts`, `src/engine.js`, `src/maps/engine.js`, provider factories and `THIRD_PARTY_NOTICES.md`.
 - **Consequences:** Provider-specific fallbacks/status must be scoped to that source and be visible; OSM street-map tiles must not silently masquerade as satellite imagery; Ellipsoid must not be labeled real terrain.
 - **Unknowns:** Current sandbox did not prove Esri/ion/Re:Earth connectivity or quality. See `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md`.
-- **Revisit when:** Stage 1 produces deployment-origin evidence, terms, measured coverage/quality and a budget. A future ADR may select defaults; this one does not select a source.
+- **Revisit when:** An optional online-provider mode is explicitly prioritized and a deployment-origin test, current terms, measured coverage/quality and budget are available. This ADR does not select a source or make online data part of the offline baseline.

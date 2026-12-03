@@ -1,67 +1,64 @@
 # Current state (source of truth)
 
 **Repository:** `mimr5445-dev/rws2`
-**Branch:** `arena/5f304afc-rws2` (active; session branch restriction applies)
-**HEAD:** `5ef39bf36bcb48fb887214a7357a762e5a7ee0ce` (`Replace studio with standalone globe engine`)
-**Governance task:** `RW-20261203-001` documentation foundation delivered; no production implementation changes.
-**Baseline at task start:** existing tree at the HEAD above, plus pre-existing untracked `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md`; preserve that report. Documentation foundation now adds untracked `docs/`, root `AGENTS.md`/`GEMINI.md`, `.github/pull_request_template.md`, and one README onboarding link.
-**Runtime used for checks:** Node `v22.22.3`, npm `10.9.8`; package declares `>=22.12.0`. Cesium 1.138.0, kdbush 4.0.2, Vite 6.4.4, vite-plugin-cesium 1.2.23; Cesium engine/widgets overrides 22.3.0.
+**Branch:** `arena/5f304afc-rws2` (active; remain here)
+**HEAD:** `b6048ff` (merged extraction base; offline Earth implementation and direction updates are uncommitted)
+**Merged governance PR:** #2, merge commit `69425443b39f21eeacd661b85469802fa3d05738`.
+**Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
+**Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
 ## Status key
 
-- **Verified:** directly exercised in this session with command/evidence stated.
-- **Reported:** evidence exists from an earlier session, not rerun now.
-- **Partial:** some parts exist or passed, but acceptance is incomplete.
-- **Broken:** current failure directly reproduced and root cause known.
-- **Not Started:** no implementation/evidence located.
-- **Unknown:** repository audit did not establish the answer.
+- **Verified:** directly exercised in a named environment with command/evidence.
+- **Reported:** prior evidence exists but was not rerun now.
+- **Partial:** some criteria pass, acceptance incomplete.
+- **Broken:** failure reproduced; root cause established.
+- **Not Started:** implementation/evidence not found.
+- **Unknown:** audit did not establish the answer.
 
 ## Capability/status matrix
 
 | Capability | Status | Evidence / boundary |
 |---|---|---|
-| WGS84 geodesy/math | **Verified (code/tests)** | `src/geo/`; `npm test` passed 815 tests. Not external geodetic certification. |
-| Renderer abstraction and Cesium adapter | **Verified (code/tests/build)** | `src/render/contract/`, `src/render/cesium/`, `src/render/stub/`; build and tests pass. Cesium is the only production renderer found. |
-| Browser WebGL globe rendering | **Reported** | Historical Chromium/SwiftShader run in `browser-evidence/validation-results.json`; not repeated for governance. |
-| Geographic camera and camera flight | **Verified (Node tests); Reported (browser)** | Current Node suite passed; browser result is historical. |
-| Scene document v7 validation, timeline and queue playback | **Verified (Node tests); Reported (browser)** | `src/director/` and `src/scenes/`; not a complete Studio or public Director product API. |
-| Esri/OSM/ion imagery factories and switchable imagery port | **Partial** | Code/unit tests exist. Actual Esri image rendering unproven; prior OSM network errors are not evidence against other providers. |
-| Real satellite imagery visible on the globe | **Unknown / Not Verified** | Harness selects OSM; no accepted evidence proves actual satellite tiles. OSM is not satellite imagery. |
-| Cesium World Terrain | **Partial / Not Verified** | Factory requires ion token; none passed in the historical harness. No accepted mesh/elevation sample. |
-| Re:Earth terrain | **Partial / Not Verified** | Factory/retry code exists; no live `layer.json`, mesh or height result. |
-| Terrain elevation versus ellipsoid | **Not Verified** | Historical browser used `EllipsoidTerrainProvider`, which is not real terrain. |
-| Shared provider status UI | **Not Started / Unknown** | Provider contract events exist in places; no validated user-facing provider status surface was found in the standalone smoke harness. |
-| Scene editing Studio UI | **Not Started** | Authoring helpers exist; no complete editor found. |
-| Stable universal asset/element registry | **Partial / Provisional** | Subsystem IDs/draw sets exist; no product-wide registry contract verified. |
-| Encoded video production/export | **Not Started** | Image capture/conformance are not a production export workflow. |
-| Current provider pricing/production legal review | **Unknown** | Local attribution/notices exist; current official terms/pricing review not completed. |
-| Operating-system documentation foundation | **Verified (files/links/status)** | onboarding, charter, roadmap, architecture, ownership, quality gates, skills, task/session/error/experiment templates and state handoff are present. Relative Markdown links checked in 45 files; trailing-whitespace scan passed. Independent fresh-agent usability walkthrough not performed. |
+| WGS84 geodesy/math | **Verified (code/tests)** | `src/geo/`; full Node suite passed. Not external geodetic certification. |
+| Renderer abstraction and Cesium adapter | **Verified (code/tests/build)** | `src/render/contract/`, Cesium and stub adapters; Cesium is the only production renderer found. |
+| Camera/scene v7 foundation | **Verified (Node tests); Reported (browser)** | Camera, timeline, validation and queue exist; not a complete Studio/Director API. |
+| Offline Earth starter pack | **Partial** | Local 1:50m generalized country geography; 241 feature geometries decode and SHA-256 matches manifest. No actual browser-render proof yet. |
+| Local smoke harness configuration | **Partial / source and HTTP checked** | Uses local canvas imagery from the pack plus ellipsoid; local app/asset endpoints return 200. No Chromium/WebGL runtime test or external-network-disabled request log. |
+| Country borders/place references | **Partial** | Generalized Natural Earth country geometry included. Not authoritative/cadastral; no labels/place-name UI; redistribution review pending. |
+| Offline elevation/terrain | **Not Started** | Ellipsoid only; no elevation samples or terrain tiles in pack. |
+| Satellite imagery | **Not Started** | No raster satellite imagery bundled. Not necessary for first vector-only world overview, but may be considered for licensed regional packs. |
+| Local distance measurement between countries/places | **Partial / product behavior not implemented** | WGS84 distance math exists; user-facing tool and semantics (selected point/capital/centroid/nearest boundary) remain undefined. |
+| Optional live providers | **Partial / deferred** | Factories/tests exist, but live results unverified. Not a blocker for offline baseline. |
+| Scene authoring Studio | **Not Started** | Helpers exist; no complete editor. |
+| Universal asset registry | **Partial / provisional** | Subsystem IDs/draw sets exist; no product-wide contract. |
+| Encoded video export | **Not Started** | Image capture/conformance is not a production export workflow. |
 
-## Current checks for RW-20261203-001
+## Validation for RW-NEXT-006
 
 | Check | Result | Scope |
 |---|---|---|
-| `npm test` | **Verified PASS: 815 tests, 0 failures; 80 test files discovered, 5 suites** | Node v22.22.3. Current code regression suite; not browser/provider proof. |
-| `npm run build` | **Verified PASS: Vite 6.4.4, 158 modules transformed** | Build only; not external-source connectivity. |
-| Relative Markdown target validation | **Verified PASS: 45 Markdown files; all relative link targets exist and trailing whitespace scan passed** | Inline Python check; checks target existence, not heading anchors, semantics, or links to external sites. |
-| Browser/provider network | **Not rerun** | Historical evidence remains Reported; see reports below. |
-| Production-code diff review | **Verified: none** | Current task diff is documentation/instructions/PR template only; no `src/`, package manifest/lock, renderer, camera or Cesium implementation edits. |
+| `node --test src/offline/earthStarter.test.mjs` | **PASS: 6 tests** | TopoJSON transform/reverse arcs, tile bounds, canvas painter, local-only harness references, pack checksum and country geometry. |
+| `npm test` | **PASS: 821 tests, 0 failures, 5 suites** | Node v22.22.3; code and deterministic offline-pack tests. |
+| `npm run build` | **PASS: 159 modules transformed** | Vite 6.4.4; includes local data pack in build. |
+| Local HTTP smoke | **PASS: HTTP 200** | Page, app module, offline module, pack manifest and TopoJSON on local Vite port 5174. |
+| Real browser with internet disabled | **NOT RUN** | `playwright-core` exists; Chromium executable absent. Visual/WebGL/no-external-request acceptance remains open. |
+| Data redistribution review | **NOT DONE** | Package notice/provenance retained; separate review of underlying data rights needed before wider/commercial distribution. |
 
-## Historical evidence (preserved)
+## Pack and provenance
 
-- `browser-evidence/REAL-BROWSER-REPORT-AR.md` and `validation-results.json`: prior Chromium 158 headless / WebGL2 / SwiftShader camera and scene run; 13 checks reported passing, but 387 OSM network failures and ellipsoid terrain. Not proof of satellite imagery or elevation.
-- `browser-evidence/CAMERA-INPUT-AND-PROVIDER-AUDIT-AR.md`: past camera intervention and source audit; old baseline section was superseded in that report.
-- `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md`: retained pre-existing, untracked Arabic report. It says no new Esri/ion/Re:Earth requests or measurements were made; likely egress restriction is not a proven root cause. No live provider success is claimed.
-- `docs/operations/experiments/EXP-20261203-002-provider-validation.md` indexes the prior report retrospectively; it does not assert a new experiment. `docs/operations/errors/ERR-20261203-001-provider-egress.md` classifies the blocker and preserves root-cause uncertainty.
-- Prior commit/session claims of 5/5 camera regressions and 815/815 tests were previously reported. This governance session independently reran the current Node suite/build, not browser tests.
+- Pack path: `public/data-packs/earth-starter/`; manifest + 1:50m generalized Natural Earth 4.1.0 country geometry distributed by `world-atlas@2.0.2` (756,420 bytes), ISC notice retained.
+- `src/offline/earthStarter.js` decodes topology and paints local canvas base; no runtime package was added.
+- Current Earth surface is WGS84 ellipsoid, not actual terrain. No elevation, satellite image, relief or labels are included.
+- Static source check confirms app entry/config points to local assets and has no external URL, but transitive runtime requests require browser verification.
+- Source data is locally bundled under a permissive package notice, not exclusive RWS2-owned data; preserve attribution/provenance and review redistribution rights.
 
-## Project state and next blocker
+## Product direction / historical evidence
 
-Stage 0 documentation foundation has been delivered in this task. A fresh-agent usability walkthrough remains desirable follow-up, not evidence of failure. Stage 1 is blocked because real imagery/terrain must be tested from a deployment-capable browser with provider access; World Terrain additionally needs a valid ion token supplied securely. See `NEXT-SESSION.md` and `ACTIVE-TASKS.md`.
+`docs/architecture/decisions/ADR-0004-offline-first-static-world.md` records offline-first use for explanatory scenes—not operational intelligence or continuous monitoring. The old OSM/provider reports remain historical; OSM failure is not generalized to other providers.
 
-## Known discrepancies and cautions
+## Next action and risks
 
-- `package.json` permits Node `>=22.12.0`, while README gives upstream-supported Node ranges `>=24.14.0 <25 || >=26 <27`. Tests/build passed on 22.22.3, but production support policy is unresolved; see `RW-NEXT-002`.
-- Empty `src/src/geo/` exists in the checkout; it was not changed or removed. Investigate separately.
-- Source manifest is high-level/provisional, not file-by-file provenance.
-- Documentation describes future Studio/asset/export work as Not Started/Provisional; do not promote it based on roadmap or helpers alone.
+`RW-NEXT-006` is **PARTIAL**. Open the live preview, verify the actual globe/borders and movement controls, then repeat cold start with external networking blocked and capture screenshot/console/network requests. Do not claim offline browser acceptance until this is done.
+
+Remaining risks: generalized borders may not suit precise measurements; measurement semantics are not defined; terrain/imagery data packs need source/license/size review; Node engine declaration still differs from README; empty `src/src/geo/` remains a separate backlog item.

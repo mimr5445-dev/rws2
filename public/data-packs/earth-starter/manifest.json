@@ -1,0 +1,30 @@
+{
+  "id": "rws2-earth-starter",
+  "version": "0.1.0",
+  "title": "RWS2 Offline Earth Starter",
+  "description": "Offline low-detail country geography for a movable WGS84 globe.",
+  "format": "topojson",
+  "files": [
+    {
+      "path": "countries-50m.json",
+      "sha256": "04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394",
+      "bytes": 756420,
+      "contains": ["countries", "land"]
+    }
+  ],
+  "source": {
+    "name": "Natural Earth 4.1.0 via world-atlas",
+    "package": "world-atlas@2.0.2",
+    "scale": "1:50m",
+    "sourceUrl": "https://github.com/topojson/world-atlas",
+    "sourcePackageLicense": "ISC",
+    "dataLicenseStatus": "Verify Natural Earth data terms before commercial redistribution"
+  },
+  "credits": "Natural Earth 4.1.0; distributed in TopoJSON by world-atlas 2.0.2",
+  "coverage": "Global generalized country boundaries; not suitable for cadastral or high-precision border measurement.",
+  "terrain": {
+    "kind": "ellipsoid",
+    "elevationDataIncluded": false
+  },
+  "networkRequired": false
+}

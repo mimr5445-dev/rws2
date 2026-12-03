@@ -1,74 +1,91 @@
-import { createGlobeEngine } from './engine.js';
+import { Color } from 'cesium';
+import { createGlobeEngine, cesiumViewerOf } from './engine.js';
+import { createEarthStarter } from './offline/earthStarter.js';
 
+const PACK_ROOT = '/data-packs/earth-starter';
 const status = document.getElementById('status');
-const show = (text) => { status.textContent = text; };
+const setStatus = (text) => { status.textContent = text; };
 
-const engine = await createGlobeEngine({
-  container: document.getElementById('globe'),
-  imagery: [
-    {
-      kind: 'xyz',
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      tiling: 'webMercator',
-      credit: { text: '© OpenStreetMap contributors' },
-      maxLevel: 19,
-    },
-  ],
-});
+try {
+  setStatus('Loading local Earth pack…');
+  const [manifestResponse, topologyResponse] = await Promise.all([
+    fetch(`${PACK_ROOT}/manifest.json`),
+    fetch(`${PACK_ROOT}/countries-50m.json`),
+  ]);
+  if (!manifestResponse.ok || !topologyResponse.ok)
+    throw new Error('The local Earth data pack could not be read.');
+  const manifest = await manifestResponse.json();
+  const topology = await topologyResponse.json();
+  const earth = createEarthStarter(topology);
+  document.getElementById('credit').textContent = manifest.credits;
 
-const { renderer } = engine;
-const camera = renderer.camera;
-const setView = (lon, lat, height, heading = 0, pitch = -90) => {
-  camera.setView({
-    destination: { lon, lat, height },
-    orientation: { heading: heading * Math.PI / 180, pitch: pitch * Math.PI / 180, roll: 0 },
+  const engine = await createGlobeEngine({
+    container: document.getElementById('globe'),
+    imagery: [{
+      kind: 'canvas',
+      tiling: 'geographic',
+      minLevel: 0,
+      maxLevel: 8,
+      tileSize: 256,
+      drawTile: earth.drawTile,
+      credit: { text: manifest.credits },
+    }],
+    terrain: { kind: 'ellipsoid' },
   });
-};
-setView(0, 20, 22000000);
 
-window.globeEngine = engine;
-window.testGlobe = {
-  async run() {
-    const results = [];
-    const check = (name, fn) => {
-      try { results.push({ name, value: fn() }); }
-      catch (error) { results.push({ name, error: String(error?.message ?? error) }); }
-    };
-    check('contract', async () => {
+  const { renderer } = engine;
+  const camera = renderer.camera;
+  const viewer = cesiumViewerOf(renderer);
+  viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
+  viewer.scene.globe.baseColor = Color.fromCssColorString('#0a2030');
+  viewer.scene.globe.showGroundAtmosphere = true;
+  viewer.scene.globe.enableLighting = true;
+
+  const worldView = () => camera.flyTo(
+    { lon: 0, lat: 17, height: 23_500_000 },
+    {
+      durationS: 1.1,
+      orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 },
+    },
+  );
+  const sanaaView = () => camera.flyTo(
+    { lon: 44.2075, lat: 15.3694, height: 5_400_000 },
+    {
+      durationS: 1.6,
+      orientation: { heading: 0.12, pitch: -0.72, roll: 0 },
+    },
+  );
+  document.getElementById('world-view').addEventListener('click', () => void worldView());
+  document.getElementById('sanaa-view').addEventListener('click', () => void sanaaView());
+
+  window.globeEngine = engine;
+  window.offlineEarthPack = {
+    id: manifest.id,
+    version: manifest.version,
+    countryCount: earth.countryCount,
+    networkRequired: false,
+    terrain: 'ellipsoid (no elevation tiles in v0.1.0)',
+  };
+  window.testGlobe = {
+    async run() {
       const { checkRendererShape } = await import('./render/contract/index.js');
-      return checkRendererShape(renderer);
-    });
-    check('geodesy', async () => {
-      const { fromDegrees, toLonLatH, WGS84 } = await import('./geo/ellipsoid.js');
-      const p = fromDegrees(180, 90, 1000);
-      const llh = toLonLatH(p);
-      return { p, llh, radii: WGS84.radii };
-    });
-    check('scene', async () => {
-      const { parseSceneDocument, stringifySceneDocument } = await import('./director/document.js');
-      const doc = { version: 7, scenes: [{ id: 's', title: 'Test', anchors: [{ id: 'a', lat: 10, lon: 20, alt: 100, altitudeReference: 'ellipsoid' }], shots: [{ id: 'x', durationSec: 1, holdSec: 0, camera: { anchorId: 'a', heading: 0, pitch: -45, roll: 0 }, move: { from: { lat: 0, lon: 0, alt: 1000, altitudeReference: 'ellipsoid' }, easing: 'cubic-in-out' } }] }] };
-      const parsed = parseSceneDocument(JSON.stringify(doc));
-      const round = parseSceneDocument(stringifySceneDocument(parsed));
-      let invalid = null;
-      try { parseSceneDocument('{"version":99,"scenes":[]}'); } catch (e) { invalid = { name: e.name, message: e.message }; }
-      return { equal: JSON.stringify(round) === JSON.stringify(parsed), invalid };
-    });
-    check('fly', async () => new Promise((resolve) => {
-      camera.flyTo({ lon: 30, lat: 20, height: 50000 }, {
-        orientation: { heading: 0.2, pitch: -0.7, roll: 0 },
-        durationS: 1.2,
-        onComplete: () => resolve({ pose: camera.pose(), flying: camera.flying() }),
-        onCancel: () => resolve({ cancelled: true }),
-      });
-    }));
-    const out = [];
-    for (const { name, value, error } of results) {
-      const resolved = typeof value?.then === 'function' ? await value : value;
-      out.push({ name, value: resolved, error });
-    }
-    return out;
-  },
-};
+      return [
+        { name: 'renderer-contract', value: checkRendererShape(renderer) },
+        { name: 'offline-earth-pack', value: window.offlineEarthPack },
+        { name: 'camera', value: camera.pose() },
+      ];
+    },
+  };
 
-await renderer.frame.renderOnce({ timeoutMs: 5000 }).catch(() => {});
-show(`ready\ncontract: ${renderer.contractVersion} | capabilities: ${renderer.capabilities.size}\ncamera: ${JSON.stringify(camera.pose())}`);
+  await renderer.frame.renderOnce({ timeoutMs: 5000 }).catch(() => {});
+  setStatus(
+    `EARTH STAGE  /  ${manifest.version}\n` +
+    `${earth.countryCount} local country geometries · generalized 1:50m data\n` +
+    'Local canvas basemap · ellipsoid only, no elevation tiles\n' +
+    'Drag to rotate · wheel to zoom · right-drag to tilt',
+  );
+} catch (error) {
+  console.error('[Offline Earth] Startup failed:', error);
+  setStatus(`Offline Earth could not start\n${error?.message ?? error}`);
+  throw error;
+}
