@@ -47,6 +47,9 @@
       #content-list li span { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
       #content-color { width: 52px; min-height: 44px; background: transparent; border: 0; }
       button[aria-pressed="true"] { border-color: #ffe39a; color: #ffe39a; }
+      #project-panel p { font-size: 12px; color: #afc9c7; }
+      #project-message:empty { display: none; }
+      #project-confirmation { border: 1px solid #ffe39a88; padding: 8px; border-radius: 8px; }
       #content-message { font-size: 12px; color: #afc9c7; }
       #content-message:empty { display: none; }
       #bookmark-message, #status { font-size: 12px; color: #afc9c7; margin: 6px 0; overflow-wrap: anywhere; }
@@ -69,6 +72,26 @@
       <section id="tools-panel" aria-label="أدوات الكرة الأرضية" hidden>
         <div class="tools-content">
           <header class="tools-header"><strong>أدوات المشهد</strong><button id="tools-close" type="button" aria-label="إغلاق الأدوات">×</button></header>
+          <details id="project-panel">
+            <summary>المشروع</summary>
+            <label for="project-name">اسم المشروع</label>
+            <input id="project-name" type="text" maxlength="80" />
+            <div class="actions">
+              <button id="rename-project" type="button">حفظ الاسم</button>
+              <button id="export-project" type="button">تصدير المشروع</button>
+              <button id="import-project" type="button">استيراد مشروع</button>
+              <button id="new-project" type="button">مشروع جديد</button>
+              <button id="undo-project-import" type="button" hidden>تراجع عن الاستبدال</button>
+            </div>
+            <input id="project-file" type="file" accept=".json,application/json" hidden />
+            <p id="project-summary" aria-live="polite"></p>
+            <div id="project-confirmation" hidden>
+              <p id="project-pending-summary"></p>
+              <button id="confirm-project-import" type="button">تأكيد استبدال المشروع الحالي</button>
+              <button id="cancel-project-import" type="button">إلغاء</button>
+            </div>
+            <p id="project-message" role="status" aria-live="polite"></p>
+          </details>
           <nav class="controls" aria-label="وجهات الكاميرا">
             <button id="world-view" type="button">العالم</button>
             <button id="sanaa-view" type="button">صنعاء</button>
@@ -112,15 +135,19 @@
             <input id="bookmark-name" type="text" maxlength="80" placeholder="لقطة جديدة" />
             <div class="actions">
               <button id="save-bookmark" type="button">حفظ الزاوية</button>
-              <button id="cancel-bookmark-edit" type="button" hidden>إلغاء التسمية</button>
+              <button id="cancel-bookmark-edit" type="button" hidden>إلغاء التعديل</button>
               <button id="export-bookmarks" type="button">تصدير</button>
               <button id="import-bookmarks" type="button">استيراد</button>
             </div>
             <input id="bookmark-file" type="file" accept=".json,application/json" hidden />
             <p id="bookmark-message" role="status" aria-live="polite"></p>
+            <div id="shot-timing" class="timing" hidden>
+              <label for="shot-duration">انتقال اللقطة (ث)<input id="shot-duration" type="number" min="0.5" max="30" step="0.5" value="2" /></label>
+              <label for="shot-hold">توقف اللقطة (ث)<input id="shot-hold" type="number" min="0" max="30" step="0.5" value="2" /></label>
+            </div>
             <div class="timing">
-              <label for="sequence-duration">انتقال (ث)<input id="sequence-duration" type="number" min="0.5" max="30" step="0.5" value="2" /></label>
-              <label for="sequence-hold">توقف (ث)<input id="sequence-hold" type="number" min="0" max="30" step="0.5" value="2" /></label>
+              <label for="sequence-duration">انتقال افتراضي (ث)<input id="sequence-duration" type="number" min="0.5" max="30" step="0.5" value="2" /></label>
+              <label for="sequence-hold">توقف افتراضي (ث)<input id="sequence-hold" type="number" min="0" max="30" step="0.5" value="2" /></label>
             </div>
             <div class="actions">
               <button id="play-bookmarks" type="button" disabled>تشغيل التسلسل</button>
@@ -134,7 +161,7 @@
             <p id="export-message" role="status" aria-live="polite"></p>
           </details>
           <div id="status" role="status" aria-live="polite" hidden></div>
-          <details id="source-details"><summary>المصدر</summary><div id="credit"></div><p>القياس مسافة سطحية على إهليلج WGS84، لا مسافة طريق أو تضاريس. ملفات العناصر مستقلة عن لقطات الكاميرا.</p></details>
+          <details id="source-details"><summary>المصدر</summary><div id="credit"></div><p>القياس مسافة سطحية على إهليلج WGS84، لا مسافة طريق أو تضاريس. ملف المشروع يجمع العناصر ولقطات الكاميرا وتوقيتها؛ ملفات الأجزاء القديمة ما زالت مدعومة. لا يشمل موضع الكاميرا الحالي غير المحفوظ أو إعدادات العدسة أو بيانات الأرض.</p></details>
         </div>
       </section>
     </main>
