@@ -166,7 +166,12 @@
           </details>
           <details id="output-panel">
             <summary>إخراج المشهد</summary>
-            <button id="export-png" type="button">تنزيل صورة PNG</button>
+            <div class="actions">
+              <button id="export-png" type="button">تنزيل صورة PNG</button>
+              <button id="export-video" type="button">تسجيل فيديو WebM</button>
+              <button id="cancel-video" type="button" hidden>إلغاء التسجيل</button>
+            </div>
+            <p id="video-message" role="status" aria-live="polite"></p>
             <p id="export-message" role="status" aria-live="polite"></p>
           </details>
           <div id="status" role="status" aria-live="polite" hidden></div>

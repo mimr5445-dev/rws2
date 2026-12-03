@@ -1,5 +1,6 @@
 import { createProjectStore } from './offline/projectStore.js';
 import { mountProjectPanel } from './offline/projectPanel.js';
+import { mountVideoExport } from './offline/videoExport.js';
 import { mountStillExport } from './offline/stillExport.js';
 import { createContentLayer } from './offline/contentLayer.js';
 import { mountContentPanel } from './offline/contentPanel.js';
@@ -65,6 +66,7 @@ try {
 
   content = mountContentPanel(createContentLayer(viewer), () => playback.stop(), projectStore);
   mountStillExport(renderer, viewer, manifest.credits, () => { playback.stop(); content.cancel(); });
+  mountVideoExport(renderer, viewer, manifest.credits, playback, projectStore);
   const selectionName = document.getElementById('country-name');
   const focusButton = document.getElementById('focus-country');
   const selectedOutlines = [];
