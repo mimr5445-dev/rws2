@@ -177,3 +177,12 @@ test('pending content import is ignored after a project replacement', async () =
     assert.equal(store.get().name, 'replacement'); assert.deepEqual(store.get().items, []);
   }, false, store);
 });
+
+test('3D vehicle content persists as one geographic point and draft completes in one click', () => {
+  const value = { id: 'tank-1', kind: 'vehicle', title: 'Tank', color: '#ffffff', points: [{ lon: 44, lat: 15 }] };
+  assert.deepEqual(parseContent(serializeContent([value])), [value]);
+  const draft = createContentDraft(); draft.setMode('vehicle');
+  assert.deepEqual(draft.click(value.points[0], value), value);
+  assert.equal(draft.mode, 'select');
+  assert.throws(() => contentItem({ ...value, points: [] }));
+});

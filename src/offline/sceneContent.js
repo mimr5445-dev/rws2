@@ -12,14 +12,14 @@ export function scenePoint(point) {
 }
 
 export function contentItem(item) {
-  if (!item || !['marker', 'route', 'measurement', 'arrow', 'circle'].includes(item.kind) ||
+  if (!item || !['marker', 'route', 'measurement', 'arrow', 'circle', 'vehicle'].includes(item.kind) ||
       typeof item.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(item.id) ||
       typeof item.title !== 'string' || !item.title.trim() || item.title.trim().length > 80 ||
       typeof item.color !== 'string' || !/^#[a-fA-F0-9]{6}$/.test(item.color) ||
-      !Array.isArray(item.points) || item.points.length !== (item.kind === 'marker' ? 1 : 2))
+      !Array.isArray(item.points) || item.points.length !== (['marker', 'vehicle'].includes(item.kind) ? 1 : 2))
     throw new Error('عنصر مشهد غير صالح.');
   const result = { id: item.id, kind: item.kind, title: item.title.trim(), color: item.color, points: item.points.map(scenePoint) };
-  if (item.kind !== 'marker') {
+  if (!['marker', 'vehicle'].includes(item.kind)) {
     const distance = surfaceDistance(...result.points);
     if (item.kind === 'arrow' && distance < 1) throw new Error('اختر نقطتين مختلفتين للسهم.');
     if (item.kind === 'circle' && (distance < MIN_CIRCLE_RADIUS_M || distance > MAX_CIRCLE_RADIUS_M))
@@ -62,14 +62,14 @@ export function createContentDraft() {
     get mode() { return mode; },
     get start() { return start; },
     setMode(value) {
-      if (!['select', 'marker', 'route', 'measurement', 'arrow', 'circle'].includes(value)) throw new Error('أداة غير صالحة.');
+      if (!['select', 'marker', 'route', 'measurement', 'arrow', 'circle', 'vehicle'].includes(value)) throw new Error('أداة غير صالحة.');
       mode = value; start = null;
     },
     click(point, { id, title, color }) {
       if (mode === 'select') return null;
       const p = scenePoint(point);
-      if (mode !== 'marker' && !start) { start = p; return null; }
-      const item = contentItem({ id, title, color, kind: mode, points: mode === 'marker' ? [p] : [start, p] });
+      if (!['marker', 'vehicle'].includes(mode) && !start) { start = p; return null; }
+      const item = contentItem({ id, title, color, kind: mode, points: ['marker', 'vehicle'].includes(mode) ? [p] : [start, p] });
       mode = 'select'; start = null;
       return item;
     },

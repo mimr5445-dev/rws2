@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "add-3d-vehicle",
+    "project-persistence-reload",
+    "local-model-request",
+    "focus",
+    "delete-reload"
+  ],
+  "modelStatuses": [
+    200,
+    200
+  ],
+  "external": [],
+  "errors": []
+}

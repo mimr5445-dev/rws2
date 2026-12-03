@@ -1,0 +1,47 @@
+// Optional QA; requires playwright-core and @sparticuz/chromium outside runtime.
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { mkdir, writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const require = createRequire(resolve(process.env.BROWSER_DEPS ?? '/tmp/rws2-browser', 'package.json'));
+const { chromium } = require('playwright-core');
+const binary = (await import(pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default;
+const base = process.env.LOCAL_TEST_URL ?? 'http://127.0.0.1:4190', origin = new URL(base).origin;
+const out = resolve(process.env.BROWSER_EVIDENCE ?? `browser-evidence/vehicle-prototype-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({ executablePath: await binary.executablePath(), args: binary.args.filter(a => !['--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(a)), headless: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+const external = [], errors = [], models = [];
+await context.route('**/*', route => { const u = new URL(route.request().url()); if (['http:', 'https:'].includes(u.protocol) && u.origin !== origin) { external.push(u.href); return route.abort(); } return route.continue(); });
+const page = await context.newPage();
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('response', r => { if (r.url().includes('quaternius-tank.glb')) models.push(r.status()); });
+try {
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.globeEngine, null, { timeout: 30000 });
+  await page.locator('#tools-toggle').click(); await page.locator('#content-panel summary').click();
+  await page.locator('#add-vehicle').click();
+  const box = await page.locator('#globe canvas').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('rws2.project.v1') ?? '{}').items?.some(i => i.kind === 'vehicle'));
+  const items = await page.evaluate(() => JSON.parse(localStorage.getItem('rws2.project.v1')).items);
+  assert.equal(items.length, 1); assert.equal(items[0].points.length, 1);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.globeEngine, null, { timeout: 30000 });
+  await page.locator('#tools-toggle').click(); await page.locator('#content-panel summary').click();
+  assert.equal(await page.locator('#content-list li').count(), 1);
+  await page.getByRole('button', { name: 'اقتراب: دبابة' }).click();
+  await page.waitForTimeout(6000); await page.locator('#tools-close').click(); await page.waitForTimeout(3500);
+  await page.screenshot({ path: resolve(out, 'vehicle-phone.png') });
+  assert.ok(models.includes(200), `local model request missing: ${models}`);
+  assert.deepEqual(external, []); assert.deepEqual(errors, []);
+  await page.locator('#tools-toggle').click();
+  await page.getByRole('button', { name: 'حذف: دبابة' }).click();
+  assert.equal(await page.locator('#content-list li').count(), 0);
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('rws2.project.v1')).items.length), 0);
+  await writeFile(resolve(out, 'result.json'), JSON.stringify({ checks: ['add-3d-vehicle', 'project-persistence-reload', 'local-model-request', 'focus', 'delete-reload'], modelStatuses: models, external, errors }, null, 2));
+  console.log(`PASS vehicle prototype; evidence ${out}`);
+} finally { await browser.close(); }

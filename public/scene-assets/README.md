@@ -1,0 +1,3 @@
+# Local 3D model notice
+
+`quaternius-tank.glb`: static low-poly Tank by Quaternius, [original](https://poly.pizza/m/FA5daiyZQq), source page identifies CC0. Original copy and checksum/provenance: `research/scene-assets/README.md`. `scripts/prepare-static-tank.mjs` creates this derived file by removing skin/weight attributes and animations, retaining the original bind-pose mesh. This is a stationary illustration, not a rigged/photorealistic vehicle. The app's ground is a WGS84 ellipsoid with a coarse raster: there are no height samples, actual ground collision, vehicle motion, fire, or explosions.

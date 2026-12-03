@@ -1,0 +1,9 @@
+# Vehicle prototype — unfinished
+
+This branch is not a finished delivery. A user can place a static three-dimensional CC0 tank on the ellipsoid, focus it and persist/delete it in the existing project. The model is low-poly and the basemap has no ground detail or height. It has no driving, articulated turret, verified muzzle attachment, projectile, explosion, audio playback, saved event timeline, terrain interaction or inclusion of effects/audio in video. The separate cinematic timeline helper is pure tested code and is not connected to the UI or renderer. Neither sound candidate is used.
+
+The original model's skinned hull and tracks did not display in headless Cesium; its stripped static bind-pose variant rendered in the browser. This is a workaround for a stationary prototype, not an animated vehicle rig. Do not present it as fulfilling the user's desired visual quality, muzzle-correct firing or a game-like simulation.
+
+Verification: npm test 903 passed; offline and scene-effects 88 passed; `npm run package:local` passed. `scripts/validate-vehicle-browser.mjs` on packaged local build at 390x844 headless Chromium/SwiftShader, external HTTP(S) blocked, validated placement, model HTTP 200, persisted reload, focus, deletion and second reload; evidence `browser-evidence/vehicle-prototype-2026-12-03T12-57-26-720Z/`. Screenshot was inspected. Not physical phone, user visual acceptance, audio quality, Vercel, or full offline OS verification. The only visual tested is the static tank.
+
+Next work must replace/repair the rig with a verified muzzle transform and create an authored, scene-timed launch and impact effect, positional/synchronized sound (including browser permission and export), persistence and tests, then assess a higher-detail environment and asset licensing before describing it as realistic. No real-time intelligence or tactical fidelity is intended.

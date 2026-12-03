@@ -8,7 +8,7 @@ import { mountContentPanel } from './offline/contentPanel.js';
 import { mountCountrySearch } from './offline/countrySearch.js';
 import { mountToolsPanel } from './offline/toolsPanel.js';
 import { mountBookmarkPanel } from './offline/bookmarkPanel.js';
-import { Color, Cartesian3, Cartographic, Math as CesiumMath, Rectangle, ScreenSpaceEventHandler, ScreenSpaceEventType } from 'cesium';
+import { BoundingSphere, Color, Cartesian3, Cartographic, HeadingPitchRange, Math as CesiumMath, Rectangle, ScreenSpaceEventHandler, ScreenSpaceEventType } from 'cesium';
 import { countryAt, countryPolygons, countryViewBounds } from './offline/countrySelection.js';
 import { createGlobeEngine, cesiumViewerOf } from './engine.js';
 import { createEarthStarter } from './offline/earthStarter.js';
@@ -72,7 +72,10 @@ try {
   viewer.scene.globe.enableLighting = false;
 
   const contentLayer = createContentLayer(viewer);
-  content = mountContentPanel(contentLayer, () => playback.stop(), projectStore);
+  content = mountContentPanel(contentLayer, () => playback.stop(), projectStore, (point) => {
+    viewer.camera.flyToBoundingSphere(new BoundingSphere(Cartesian3.fromDegrees(point.lon, point.lat, 3), 8),
+      { offset: new HeadingPitchRange(0, -Math.PI / 4, 55), duration: 1.5 });
+  });
   mountStillExport(renderer, viewer, manifest.credits, () => { playback.stop({ keepPreview: true }); content.cancel(); });
   mountVideoExport(renderer, viewer, manifest.credits, playback, projectStore);
   const selectionName = document.getElementById('country-name');
