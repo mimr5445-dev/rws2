@@ -6,7 +6,7 @@ export function itemsForShot(items, ids) {
   return items.filter(item => ids.has(item.id));
 }
 
-export function mountContentPanel(layer, stopPlayback, projectStore) {
+export function mountContentPanel(layer, stopPlayback, projectStore, focusVehicle = () => {}) {
   const get = (id) => document.getElementById(id);
   const message = get('content-message'), title = get('content-title'), color = get('content-color');
   const draft = createContentDraft();
@@ -60,18 +60,24 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
         try { stopPlayback(); commitItems(items.filter((_, i) => i !== index)); editing = null; get('update-content').hidden = true; render(); }
         catch (error) { say(error.message); }
       });
-      row.append(label, edit, remove); list.append(row);
+      if (item.kind === 'vehicle') {
+        const focus = document.createElement('button'); focus.type = 'button'; focus.textContent = 'اقتراب';
+        focus.setAttribute('aria-label', `اقتراب: ${item.title}`);
+        focus.addEventListener('click', () => { stopPlayback(); focusVehicle(item.points[0]); });
+        row.append(label, focus, edit, remove);
+      } else row.append(label, edit, remove);
+      list.append(row);
     }
     get('toggle-content').setAttribute('aria-pressed', String(visible));
-    for (const kind of ['marker', 'route', 'measurement', 'arrow', 'circle'])
+    for (const kind of ['marker', 'route', 'measurement', 'arrow', 'circle', 'vehicle'])
       get(`add-${kind}`).setAttribute('aria-pressed', String(draft.mode === kind));
   };
-  for (const kind of ['marker', 'route', 'measurement', 'arrow', 'circle']) get(`add-${kind}`).addEventListener('click', () => {
+  for (const kind of ['marker', 'route', 'measurement', 'arrow', 'circle', 'vehicle']) get(`add-${kind}`).addEventListener('click', () => {
     stopPlayback(); editing = null; get('update-content').hidden = true;
     if (items.length >= MAX_ITEMS) { say('الحد الأقصى 100 عنصر.'); return; }
     visible = true; get('toggle-content').setAttribute('aria-pressed', 'true');
     draft.setMode(kind);
-    say(kind === 'marker' ? 'المس الخريطة لوضع العلامة.' : kind === 'circle' ? 'المس مركز النطاق ثم نقطة على حافته.' : 'المس نقطة البداية ثم نقطة النهاية.');
+    say(kind === 'vehicle' ? 'المس الخريطة لوضع الآلية، ثم اختر اقتراب لرؤيتها.' : kind === 'marker' ? 'المس الخريطة لوضع العلامة.' : kind === 'circle' ? 'المس مركز النطاق ثم نقطة على حافته.' : 'المس نقطة البداية ثم نقطة النهاية.');
     render();
   });
   get('cancel-content').addEventListener('click', () => {
@@ -131,7 +137,7 @@ export function mountContentPanel(layer, stopPlayback, projectStore) {
       if (!point) { say('اختر نقطة على سطح الأرض.'); return true; }
       try {
         if (items.length >= MAX_ITEMS) throw new Error('الحد الأقصى 100 عنصر.');
-        const defaults = { marker: 'علامة', route: 'مسار', measurement: 'مسافة', arrow: 'سهم', circle: 'نطاق' };
+        const defaults = { marker: 'علامة', route: 'مسار', measurement: 'مسافة', arrow: 'سهم', circle: 'نطاق', vehicle: 'دبابة' };
         const item = draft.click(point, { id: crypto.randomUUID(), title: title.value.trim() || defaults[draft.mode], color: color.value });
         if (item) commitItems([...items, item]);
         else say('اختر نقطة النهاية؛ يمكنك إلغاء الرسم.');

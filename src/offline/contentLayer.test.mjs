@@ -64,3 +64,16 @@ test('content layer destroy releases its layout listener and owned entities', ()
   layer.render([{ kind: 'marker', title: 'A', color: '#ffffff', points: [{ lon: 0, lat: 0 }] }], null, true);
   layer.destroy(); assert.equal(removed, true); assert.equal(entities.size, 0); assert.equal(requests, 2);
 });
+
+test('vehicle uses a local 3D model on the ellipsoid and participates in visibility', () => {
+  const entities = new Set();
+  const viewer = { camera: { positionWC: Cartesian3.fromDegrees(0, 0, 1e7) }, entities: {
+    add(spec) { entities.add(spec); return spec; }, remove(spec) { entities.delete(spec); },
+  }, scene: { globe: { ellipsoid: Ellipsoid.WGS84 }, requestRender() {} } };
+  const layer = createContentLayer(viewer);
+  layer.render([{ kind: 'vehicle', title: 'Tank', color: '#ffffff', points: [{ lon: 0, lat: 0 }] }], null, true);
+  const vehicle = [...entities][0];
+  assert.equal(vehicle.model.uri, '/scene-assets/quaternius-tank.glb');
+  assert.ok(Cartesian3.distance(vehicle.position, Cartesian3.fromDegrees(0, 0, 0)) < 0.001);
+  layer.render([], null, false); assert.equal(entities.size, 0);
+});
