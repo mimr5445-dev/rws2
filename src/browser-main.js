@@ -1,3 +1,4 @@
+import { mountToolsPanel } from './offline/toolsPanel.js';
 import { mountBookmarkPanel } from './offline/bookmarkPanel.js';
 import { Color, Cartesian3, Cartographic, Math as CesiumMath, Rectangle, ScreenSpaceEventHandler, ScreenSpaceEventType } from 'cesium';
 import { countryAt, countryPolygons, countryViewBounds } from './offline/countrySelection.js';
@@ -6,6 +7,7 @@ import { createEarthStarter } from './offline/earthStarter.js';
 
 const PACK_ROOT = '/data-packs/earth-starter';
 const status = document.getElementById('status');
+const toolsPanel = mountToolsPanel();
 const setStatus = (text) => { status.textContent = text; };
 
 try {
@@ -39,6 +41,7 @@ try {
   const camera = renderer.camera;
   mountBookmarkPanel(camera);
   const viewer = cesiumViewerOf(renderer);
+  toolsPanel.observeScene(viewer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
   viewer.scene.globe.baseColor = Color.fromCssColorString('#0a2030');
   // Keep the starter map independent of altitude-sensitive atmospheric
@@ -58,7 +61,7 @@ try {
     for (const entity of selectedOutlines) viewer.entities.remove(entity);
     selectedOutlines.length = 0;
     selectedCountry = null;
-    selectionName.textContent = 'انقر على دولة لاختيارها';
+    selectionName.textContent = 'اختر دولة';
     focusButton.disabled = true;
     viewer.scene.requestRender();
   };
@@ -139,14 +142,11 @@ try {
   };
 
   await renderer.frame.renderOnce({ timeoutMs: 5000 }).catch(() => {});
-  setStatus(
-    `EARTH STAGE  /  ${manifest.version}\n` +
-    `${earth.countryCount} local country geometries · generalized 1:50m data\n` +
-    'Local canvas basemap · ellipsoid only, no elevation tiles\n' +
-    'Drag to rotate · wheel to zoom · right-drag to tilt',
-  );
+  setStatus('');
 } catch (error) {
   console.error('[Offline Earth] Startup failed:', error);
-  setStatus(`Offline Earth could not start\n${error?.message ?? error}`);
+  setStatus(`تعذّر تشغيل الكرة الأرضية: ${error?.message ?? error}`);
+  status.hidden = false;
+  toolsPanel.open();
   throw error;
 }
