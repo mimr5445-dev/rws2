@@ -1,35 +1,37 @@
 # Current milestone
 
-**Milestone:** Maintain continuous project operations and unblock Stage 1 real-provider baseline.
-**Strategic stage:** Stage 0 documentation foundation delivered by `RW-20261203-001`; Stage 1 globe/data validation is the immediate product gate. A fresh-agent usability walkthrough remains unverified.
-**No production-code work is authorized by this milestone document.**
+**Milestone:** Complete the first offline Earth starter proof with a real browser.
+**Strategic stage:** Stage 0 operating-system docs delivered. Stage 1 now targets a static offline globe/data baseline; live-provider validation is deferred.
+**Product intent:** local geographic context for creator-authored explanations of geography, history, politics and conflicts—not live intelligence or surveillance.
 
-## Evidence state (do not conflate)
+## Evidence state
 
-- **Verified in this governance session:** `npm test` passed 815/815 tests (80 discovered test files; Node `v22.22.3`); `npm run build` passed (Vite transformed 158 modules). These verify current code-level checks/build only.
-- **Reported by prior browser evidence, not rerun in this session:** Chromium 158 headless/SwiftShader produced WebGL2 frames and camera/scene demonstrations; a browser check recorded OSM tile request failures and no JS/render errors. See `browser-evidence/REAL-BROWSER-REPORT-AR.md` and `validation-results.json`.
-- **Partial / blocked:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` records that external provider connectivity could not be tested from the restricted sandbox; no fresh imagery/terrain data was downloaded in that validation task.
-- **Not verified:** Esri tiles rendered at target places; Cesium World Terrain with valid ion token; Re:Earth metadata/mesh/heights; independent height comparisons; deployment-origin connectivity; current provider pricing/terms review.
+- **Verified in Node/build:** WGS84/camera/scene code checks pass; offline starter tests decode local country topology and exercise the canvas painter.
+- **Verified pack contents:** `public/data-packs/earth-starter/` includes 756,420-byte generalized 1:50m Natural Earth country geometry, a manifest/hash, README and retained ISC notice.
+- **Verified build:** `npm test` passed 821 tests; `npm run build` passed with 159 modules transformed.
+- **Verified local serving:** app/module/manifest/data requests to Vite localhost all returned HTTP 200.
+- **Not verified:** actual Cesium WebGL render, visible borders, working drag/zoom in a browser, cold-start with network disabled, zero off-origin requests.
+- **Explicit limits:** ellipsoid only; no elevation/terrain tiles, satellite imagery, relief shading data or place labels. Data is generalized context, not authoritative/cadastral borders. Redistribution rights need review.
+- **Historical only:** prior Chromium/provider reports relate to the older OSM+ellipsoid harness and do not prove current offline behavior.
 
 ## Work completed
 
-- Standalone engine extraction is committed at `5ef39bf` on `arena/5f304afc-rws2`; this task is documenting the current operating system, not repeating extraction.
-- Existing engine includes geodesy, Cesium/stub renderers, public renderer ports, camera controls, v7 scene validation/timeline/queue, provider factories, and test fixtures.
-- Provider tests/evidence show factories/interfaces and retry logic; they do not prove external provider reachability or imagery/terrain rendering.
+- Governance foundation merged through PR #2 (`69425443b39f21eeacd661b85469802fa3d05738`).
+- First local country geometry pack and local canvas painter added; harness controls for whole-world and Sana'a views wired. No runtime dependency added and no remote map source configured in this harness.
+- Product direction and limitations recorded in ADR-0004, charter, roadmap and task records.
 
-## Current blockers and risks
+## Current blocker
 
-1. Provider-host egress from this sandbox is unavailable; a deployment-capable browser/runtime is required.
-2. No ion token was passed by `src/browser-main.js`; do not invent an authenticated World Terrain result.
-3. No full studio UI or encoded video output exists; these are later milestones, not completed features.
-4. The package's Node engine range (`>=22.12.0`) and README's stated upstream-supported Node ranges differ; verify and resolve before defining a production runtime.
-5. README and AGENTS referenced `docs/source-mapping/UPSTREAM-MANIFEST.md`, which was absent at audit; the initial high-level manifest is added under `docs/source-mapping/` with incomplete mappings labeled provisional.
-6. `src/src/geo` is an empty nested path in the checkout; it is not cleaned up in this governance task. Investigate before any removal.
+A real browser binary is absent in the workspace (`playwright-core` exists without its Chromium executable). The Vite preview is available as **Offline Earth Stage** on port 5174 for a browser-capable user, but HTTP 200/unit tests are not visual acceptance.
 
 ## Exit criteria for this milestone
 
-- New agent onboarding and task ownership flow works from repository files.
-- Provider validation task has access to a permitted deployment-like network and, where required, a securely supplied ion token.
-- Esri images are proven decoded and drawn at requested sites/zoom levels; World Terrain and Re:Earth are separately proven with mesh and elevation samples or recorded as blocked.
-- Terms/attribution are reviewed before a production-default decision.
-- No browser/providercapability claim is promoted from Reported to Verified without new evidence tied to a commit/environment.
+- Real browser shows the globe and country geometry from the local pack with no JS/WebGL/render errors.
+- Drag-to-rotate, wheel-to-zoom, and WORLD/SANAA camera buttons work.
+- A clean start with external network disabled succeeds; network log confirms no off-origin map/data requests for the baseline.
+- Pack source/date/coverage/credits are inspectable; source redistribution rights are reviewed.
+- Ellipsoid is labeled honestly; no claim of actual terrain or satellite imagery.
+
+## Follow-on
+
+After this acceptance, implement a local distance tool with explicit WGS84 semantics. Then evaluate a small regional elevation pack and imagery only if the explanatory-scene use case needs them and redistribution rights are verified. Avoid bulk datasets in Git until package size and licensing are reviewed.

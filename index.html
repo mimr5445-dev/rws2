@@ -3,15 +3,58 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Globe Engine</title>
+    <meta name="theme-color" content="#030914" />
+    <title>RWS2 Offline Earth Stage</title>
     <style>
-      html, body, #globe { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #05070a; }
-      #status { position: fixed; left: 12px; bottom: 12px; color: #d7e3ee; font: 12px/1.4 system-ui, sans-serif; background: #05070acc; padding: 8px 10px; border-radius: 6px; pointer-events: none; white-space: pre-line; }
+      :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+      html, body, #globe { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #030914; }
+      #globe { position: absolute; inset: 0; }
+      #topbar {
+        position: fixed; z-index: 10; top: 20px; left: 22px; right: 22px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        pointer-events: none;
+      }
+      .brand, .controls, #status { pointer-events: auto; border: 1px solid #8fc9c533; background: #06111ee8; backdrop-filter: blur(14px); box-shadow: 0 10px 36px #0006; }
+      .brand { padding: 11px 15px; border-radius: 12px; }
+      .brand strong { display: block; color: #e4f4ef; font-size: 13px; letter-spacing: .16em; }
+      .brand span { display: block; margin-top: 4px; color: #83a9a7; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+      .controls { display: flex; gap: 7px; padding: 6px; border-radius: 12px; }
+      button {
+        border: 1px solid transparent; border-radius: 8px; padding: 9px 12px;
+        background: transparent; color: #d8e9e7; font: 600 12px/1 system-ui, sans-serif;
+        cursor: pointer; transition: background .18s ease, border-color .18s ease;
+      }
+      button:hover, button:focus-visible { background: #19353b; border-color: #83cabb66; outline: none; }
+      #status {
+        position: fixed; z-index: 10; left: 22px; bottom: 20px; max-width: min(440px, calc(100vw - 44px));
+        color: #afc9c7; font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+        padding: 10px 13px; border-radius: 10px; white-space: pre-line;
+      }
+      #status::first-line { color: #d7f2e9; font-weight: 700; letter-spacing: .08em; }
+      #credit { position: fixed; z-index: 11; right: 18px; bottom: 12px; max-width: 45vw; color: #afc9c7; font-size: 10px; text-align: right; }
+      @media (max-width: 640px) {
+        #topbar { top: 12px; left: 12px; right: 12px; align-items: flex-start; }
+        .brand { padding: 9px 10px; }
+        .brand strong { font-size: 11px; }
+        .brand span { font-size: 8px; }
+        .controls { flex-direction: column; }
+        button { padding: 9px 10px; }
+        #status { left: 12px; bottom: 16px; max-width: calc(100vw - 24px); }
+        #credit { right: 12px; bottom: 4px; max-width: 55vw; }
+      }
     </style>
   </head>
   <body>
-    <div id="globe"></div>
-    <div id="status">starting…</div>
+    <div id="globe" aria-label="Offline, movable Earth model"></div>
+    <header id="topbar">
+      <div class="brand"><strong>RWS2 / EARTH STAGE</strong><span>Local data · no live map provider</span></div>
+      <nav class="controls" aria-label="Globe views">
+        <button id="world-view" type="button">WORLD VIEW</button>
+        <button id="sanaa-view" type="button">SANAA THEATER</button>
+      </nav>
+    </header>
+    <div id="status" role="status" aria-live="polite">Starting local Earth pack…</div>
+    <div id="credit"></div>
     <script type="module" src="/src/browser-main.js"></script>
   </body>
 </html>

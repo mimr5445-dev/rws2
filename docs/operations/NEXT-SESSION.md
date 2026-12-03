@@ -1,45 +1,38 @@
 # Next-session handoff
 
-**Project:** RWS2 Geospatial Engine → Cinematic Runtime → future Video Production Studio
-**Current milestone:** Stage 0 documentation foundation delivered; Stage 1 real-provider baseline blocked.
-**Last verified code commit:** `5ef39bf36bcb48fb887214a7357a762e5a7ee0ce`
-**Current branch:** `arena/5f304afc-rws2` (active; remain on this branch).
-**Preserved pre-existing work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` was untracked at task start and remains preserved. Do not reset/clean or delete it.
+**Project:** RWS2 Offline-First Geospatial Scene Engine → Cinematic Runtime → future Studio
+**Branch:** `arena/5f304afc-rws2` (active; remain here).
+**Code baseline:** `b6048ff`; offline Earth starter changes are uncommitted on this branch.
+**Preserved pre-existing work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` is untracked historical work; preserve it and do not reset/clean the workspace.
 
-## What was completed
+## Product direction
 
-Task `RW-20261203-001` delivered the repository operating-system docs. See [`sessions/RW-20261203-001-governance-foundation.md`](sessions/RW-20261203-001-governance-foundation.md) for scope, verification and limitations. The current task did not change production implementation.
+The user wants a locally loaded static globe to use as a stage for explanatory geography/history/politics/conflict scenes, not live intelligence or continuous monitoring. Online providers are not a baseline dependency. See [`../architecture/decisions/ADR-0004-offline-first-static-world.md`](../architecture/decisions/ADR-0004-offline-first-static-world.md).
 
-## Verified checks
+## First offline pack implemented
 
-- `npm test`: 815/815 passed, 0 failures, on Node v22.22.3 (80 test files discovered; 5 suites).
-- `npm run build`: passed; Vite transformed 158 modules.
-- Relative Markdown target check: 45 files, all relative link targets exist; trailing-whitespace scan passed. Heading anchors/external links were not validated.
-- Independent fresh-agent usability walkthrough not done.
+- `public/data-packs/earth-starter/`: generalized 1:50m Natural Earth country geography (756,420 bytes), manifest/checksum, README and included ISC notice.
+- `src/offline/earthStarter.js`: TopoJSON decoder and local canvas painter for country fills, outlines and graticule.
+- `src/browser-main.js` + `index.html`: harness uses local canvas imagery on a WGS84 ellipsoid; WORLD/SANAA camera buttons; Cesium drag/zoom controls remain available.
+- No runtime dependency added and no remote imagery URL configured in this harness.
+- **Not included:** real elevation, terrain tiles, relief data, satellite imagery or labels. Boundaries are generalized for context, not official/cadastral measurements. Data redistribution review remains.
 
-## Reported or not verified
+## Validation and gap
 
-- Prior Chromium report has WebGL2 and camera/scene checks, but 387 OSM requests failed; it used ellipsoid terrain. It does not prove satellite imagery or elevation.
-- Esri, ion/World Terrain and Re:Earth have not been tested with live provider tiles in the reported evidence.
-- No valid ion token was passed. Never invent a result or put a token in Git/logs.
-- Studio authoring UI and encoded video export are not implemented/verified.
+- `npm test`: **821 passed, 0 failed, 5 suites**.
+- `npm run build`: **passed, 159 modules transformed**.
+- Local HTTP smoke: HTML, JS modules, manifest and TopoJSON returned 200 from Vite on port 5174.
+- Full tests include six new tests for TopoJSON, tiling/painter, local-only entry references and pack checksum.
+- A real browser and network-disabled request log **have not been run**. `playwright-core` is installed but no Chromium executable is available. HTTP 200 and mock-canvas tests are not visual proof. The Vite preview is running under the process label **Offline Earth Stage** on port 5174.
 
-## Next task — RW-NEXT-001
+## Continue RW-NEXT-006 — status PARTIAL
 
-**Title:** Real provider connectivity and baseline validation from a deployment-capable browser.
-**Priority/status:** P0 / BLOCKED. Resume only when a runner can reach provider hosts; World Terrain additionally requires a valid ion token injected securely.
-**Role:** Quality & Validation lead; provider-module reviewer consults.
-**Allowed paths:** `browser-evidence/**`, `docs/operations/**` only. No production code.
-**First action:** inspect the preserved provider report and current browser harness/config; confirm current origin/network permissions and safe credential provision before making requests.
+**First action:** open the preview in a browser and verify the 3D globe/borders, dragging/rotation, wheel zoom, WORLD/SANAA buttons, console and render loop. Then block external networking and cold-start; inspect network requests for zero off-origin map/data requests. Save a screenshot and dated browser report without overwriting historical evidence.
 
-**Acceptance:** prove actual Esri imagery decoded and visibly drawn at named locations/multiple zooms; test World Terrain and Re:Earth separately with metadata/mesh and non-ellipsoid elevation samples compared to independent references; capture attribution and source-specific failures. Record DNS/TLS/HTTP/CORS only when observable. If blocked, preserve exact observations and keep status blocked. Do not generalize OSM failures to another provider or equate Google Photorealistic with satellite imagery.
+**Acceptance still open:** actual visible local geography; movement controls; successful offline cold start; no remote requests; source/date/credits visible; redistribution review. If browser access remains unavailable, keep status PARTIAL. Ellipsoid is not terrain; no satellite imagery is bundled.
 
-Detailed card: [`ACTIVE-TASKS.md`](ACTIVE-TASKS.md). Procedure: [`../agent-skills/PROVIDER-VALIDATION.md`](../agent-skills/PROVIDER-VALIDATION.md), [`../quality/QUALITY-GATES.md`](../quality/QUALITY-GATES.md).
+Task card: [`ACTIVE-TASKS.md`](ACTIVE-TASKS.md). Pack notes: `public/data-packs/earth-starter/README.md`. Session record: [`sessions/RW-20261202-003-earth-starter-pack.md`](sessions/RW-20261202-003-earth-starter-pack.md).
 
-## Important warnings
+## Follow-on
 
-- Current harness selects OSM and ellipsoid; no in-app source selector. App HTTP 200 is not provider proof.
-- OSM is street-map imagery, not satellite imagery. Ellipsoid is not actual terrain.
-- A failure at one provider does not establish failure of another.
-- `package.json` and README differ on Node support; do not alter either as a side effect of provider validation.
-- Check current Git status before work. Preserve all unrelated changes and obey the current branch restriction.
+After offline acceptance, define and implement local distance measurement semantics/tooling. Then assess optional regional terrain/imagery data and source rights. Keep data bundles small, versioned and licensed. Live-provider task `RW-NEXT-001` stays deferred. Separate backlog: Node support discrepancy, fresh-agent onboarding, source map, empty `src/src/geo/` investigation.

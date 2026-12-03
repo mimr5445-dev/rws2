@@ -97,9 +97,15 @@ const dispose = engine.addOverlay(({ draw, own }) => {
 });
 ```
 
-## Provider independence
+## Provider independence and offline direction
 
-Imagery and terrain are separate `globe` port concerns:
+The product target is an offline-first static scene stage, not a live-monitoring globe. The first local pack supplies generalized Natural Earth country geography and the smoke harness paints it locally on the ellipsoid; it includes no real elevation or satellite imagery. A real-browser run with external networking disabled is still pending. See [`docs/architecture/decisions/ADR-0004-offline-first-static-world.md`](docs/architecture/decisions/ADR-0004-offline-first-static-world.md). Do not treat online provider support as a required product dependency.
+
+### First local pack: Earth Starter
+
+Run `npm run dev`; the smoke page loads `public/data-packs/earth-starter/` from the local app. Use **WORLD VIEW** / **SANAA THEATER**, drag to rotate, and scroll to zoom. The pack contains generalized 1:50m country geometry only (about 756 KB); the globe is ellipsoid-only. No height terrain, satellite imagery, labels, live feed or map-service request is configured. Browser/WebGL visual acceptance with external network disabled is still pending; do not interpret Node tests/build as that proof. The source, checksum, notice and limits are recorded in the pack directory.
+
+For optional online modes, imagery and terrain are separate `globe` port concerns:
 
 - `setImagery([...])` replaces imagery only.
 - `setTerrain(spec)` replaces terrain only (`null` = WGS84 ellipsoid).
@@ -140,8 +146,7 @@ dateline/polar/WGS84 heights, scene JSON round-trip and invalid-file
 rejection, provider independence, camera/move cancellation, and the runtime
 package/data boundary. `src/testSupport/` is test-only and excluded from the
 runtime dependency scan; its fixtures are not part of the published engine.
-The independence check permits only the retained star catalogue and camera
-conformance golden as bundled JSON data. These tests do not replace real
+The source/runtime independence check permits the retained star catalogue and camera conformance golden in the runtime source tree; the separately licensed Earth Starter JSON lives under `public/data-packs/` with provenance. These tests do not replace real
 browser/WebGL validation: `npm run dev` serves `src/browser-main.js`'s smoke
 harness, which must be exercised in a browser separately.
 

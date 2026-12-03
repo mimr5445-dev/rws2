@@ -10,14 +10,15 @@ Use parallelism only after the integrator assigns non-overlapping modules and re
 4. If platform rules require one branch, do not make another branch; use separate provisioned copies or sequence the work. Platform rules always override examples.
 5. Give reviewers read-only evidence access where possible; never hand out provider tokens in task text or logs.
 
-## Good first parallel split (after the provider baseline runner is available)
+## Good first parallel split (after ownership and current task are agreed)
 
-- Geo specialist: audit/extend pure WGS84 calculations, no renderer edits.
-- Provider specialist: collect provider connectivity/elevation evidence or implement only after a separate authorized task, no camera/schema edits.
-- Director specialist: map existing v7/playback boundary and propose contract, docs/tests only until shared API approval.
-- Integrator owns shared contracts/catalog/exports. QA independently checks claims.
+- Geo specialist: audit pure WGS84 distance semantics and reference vectors, no renderer edits.
+- Data specialist: compare candidate static boundary/reference datasets and record licensing, attribution, snapshot date, coverage and size in an isolated research note; no bulk downloads into Git.
+- Terrain/imagery specialist: separately assess whether regional static elevation or imagery is useful and redistributable offline; no online dependency or production code.
+- Director specialist: map existing v7/playback boundary and propose contracts, docs/tests only until shared API approval.
+- Integrator owns shared contracts and final data-pack manifest. QA independently checks claims.
 
-Do not run Studio, media export or asset registry work in parallel before prerequisite contracts are accepted.
+Optional online-provider research is not a prerequisite for these tasks. Do not run Studio, media export or asset registry work in parallel before prerequisite contracts are accepted.
 
 ## During work
 

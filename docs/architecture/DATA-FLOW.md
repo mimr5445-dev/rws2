@@ -41,6 +41,17 @@ versioned JSON
 
 `playSceneQueue` owns queue/cancellation checks; the adapter owns actual host work and must honor the token. The existing adapter binds to injected director methods; that is evidence of current structure, not proof that the future public Director API is complete.
 
+## Offline-first static data flow (partially implemented)
+
+```text
+versioned local data-pack manifest
+  → local country/reference geometry + optional static terrain/imagery
+  → local renderer/provider adapter
+  → scene camera, authored measurements and explanatory overlays
+```
+
+The current Earth Starter v0.1.0 loads a local generalized country-boundary TopoJSON and paints canvas imagery over an ellipsoid; browser-level network-disabled acceptance remains pending. The baseline must not silently request remote tiles when local data is missing or out of coverage. Show pack source/date/coverage/credits and make unavailable layers explicit. Local distance calculations need explicit point/geometry semantics; there is no single canonical “distance between countries.” See ADR-0004.
+
 ## Future Studio and media flow (target, not implemented)
 
 ```text
