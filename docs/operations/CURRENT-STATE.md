@@ -7,7 +7,11 @@
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest follow-up — compact mobile tools
+## Latest delivery — Phase A: local scene preparation
+
+Delivery now groups related features into phases per user direction. Phase A adds local source-language country search, bookmark renaming/reordering, sequence preview with transition/hold controls and safe stop/manual-interaction cancellation. Phone tools remain collapsed and non-overlapping. Latest full suite: **843 passed**; latest focused suite: **28 passed**; latest build: **165 modules**, passed. Deployed visual acceptance remains pending. See [phase session](sessions/RW-20261202-009-scene-authoring-phase.md) for exact validation scope and [delivery phases](../roadmap/DELIVERY-PHASES.md) for later planned packages. This is preview, not video export; global timing is session-only.
+
+## Previous follow-up — compact mobile tools
 
 User's phone screenshot showed overlapping panels. Tools now start collapsed behind one small toggle, open in a separate bottom grid row (not over the map), and close with X/Escape. Removed standing instructions and success diagnostics; attribution moved into tools. Viewer resizes with map area. Latest validation: **833 full-suite tests**, **18 focused offline tests**, build **163 modules**, all passed. Actual phone/Vercel acceptance remains pending. See [mobile tools session](sessions/RW-20261202-008-mobile-tools.md). Earlier counts below are historical.
 

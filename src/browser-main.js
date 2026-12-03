@@ -1,3 +1,4 @@
+import { mountCountrySearch } from './offline/countrySearch.js';
 import { mountToolsPanel } from './offline/toolsPanel.js';
 import { mountBookmarkPanel } from './offline/bookmarkPanel.js';
 import { Color, Cartesian3, Cartographic, Math as CesiumMath, Rectangle, ScreenSpaceEventHandler, ScreenSpaceEventType } from 'cesium';
@@ -39,7 +40,7 @@ try {
 
   const { renderer } = engine;
   const camera = renderer.camera;
-  mountBookmarkPanel(camera);
+  const playback = mountBookmarkPanel(camera);
   const viewer = cesiumViewerOf(renderer);
   toolsPanel.observeScene(viewer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
@@ -66,6 +67,7 @@ try {
     viewer.scene.requestRender();
   };
   const selectCountry = (feature) => {
+    playback.stop();
     clearSelection();
     if (!feature) return;
     selectedCountry = feature;
@@ -85,6 +87,8 @@ try {
     viewer.scene.requestRender();
   };
   const selectionInput = new ScreenSpaceEventHandler(viewer.scene.canvas);
+  for (const eventType of [ScreenSpaceEventType.LEFT_DOWN, ScreenSpaceEventType.RIGHT_DOWN, ScreenSpaceEventType.MIDDLE_DOWN, ScreenSpaceEventType.WHEEL, ScreenSpaceEventType.PINCH_START])
+    selectionInput.setInputAction(() => playback.stop(), eventType);
   selectionInput.setInputAction(({ position }) => {
     const point = viewer.camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
     if (!point) { clearSelection(); return; }
@@ -92,6 +96,7 @@ try {
     selectCountry(countryAt(earth.countries, CesiumMath.toDegrees(geographic.longitude), CesiumMath.toDegrees(geographic.latitude)));
   }, ScreenSpaceEventType.LEFT_CLICK);
   focusButton.addEventListener('click', () => {
+    playback.stop();
     if (!selectedCountry) return;
     const bounds = countryViewBounds(selectedCountry);
     if (!bounds) return;
@@ -100,6 +105,7 @@ try {
       duration: 1.4,
     });
   });
+  mountCountrySearch(earth.countries, selectCountry);
   document.getElementById('clear-country').addEventListener('click', clearSelection);
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted && !selectionInput.isDestroyed()) selectionInput.destroy();
@@ -119,8 +125,8 @@ try {
       orientation: { heading: 0.12, pitch: -0.72, roll: 0 },
     },
   );
-  document.getElementById('world-view').addEventListener('click', () => void worldView());
-  document.getElementById('sanaa-view').addEventListener('click', () => void sanaaView());
+  document.getElementById('world-view').addEventListener('click', () => { playback.stop(); void worldView(); });
+  document.getElementById('sanaa-view').addEventListener('click', () => { playback.stop(); void sanaaView(); });
 
   window.globeEngine = engine;
   window.offlineEarthPack = {

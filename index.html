@@ -33,9 +33,15 @@
       label { font-size: 13px; }
       input[type="text"] { width: 100%; margin: 6px 0 8px; padding: 10px; background: #102632; border: 1px solid #83cabb66; border-radius: 6px; color: white; min-height: 44px; }
       #bookmark-list { padding: 0; margin: 8px 0; list-style: none; }
-      #bookmark-list li { display: flex; gap: 6px; align-items: center; justify-content: space-between; margin-top: 6px; }
-      #bookmark-list li button:first-child { min-width: 0; overflow-wrap: anywhere; text-align: right; flex: 1; }
+      #bookmark-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 6px; }
+      #bookmark-list li button:first-child { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; text-align: right; flex: 1; }
       #bookmark-list li button:last-child { flex-shrink: 0; }
+      .timing { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+      .timing label { display: flex; align-items: center; gap: 5px; }
+      .timing input { width: 64px; min-height: 44px; padding: 6px; background: #102632; color: white; border: 1px solid #8fc9c533; border-radius: 6px; }
+      #country-results { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+      #country-search-feedback { font-size: 12px; }
+      #country-search-feedback:empty { display: none; }
       #bookmark-message, #status { font-size: 12px; color: #afc9c7; margin: 6px 0; overflow-wrap: anywhere; }
       #bookmark-message:empty { display: none; }
       #source-details { color: #afc9c7; font-size: 11px; }
@@ -60,6 +66,13 @@
             <button id="world-view" type="button">العالم</button>
             <button id="sanaa-view" type="button">صنعاء</button>
           </nav>
+          <details id="search-panel">
+            <summary>بحث الدول</summary>
+            <label for="country-search">اسم الدولة بلغة المصدر</label>
+            <input id="country-search" type="text" maxlength="80" placeholder="Yemen" autocomplete="off" />
+            <p id="country-search-feedback" role="status" aria-live="polite"></p>
+            <ul id="country-results" aria-label="نتائج بحث الدول"></ul>
+          </details>
           <section id="country-panel" aria-label="اختيار الدولة">
             <strong id="country-name" role="status" aria-live="polite">اختر دولة</strong>
             <button id="focus-country" type="button" disabled>انتقال</button>
@@ -71,11 +84,20 @@
             <input id="bookmark-name" type="text" maxlength="80" placeholder="لقطة جديدة" />
             <div class="actions">
               <button id="save-bookmark" type="button">حفظ الزاوية</button>
+              <button id="cancel-bookmark-edit" type="button" hidden>إلغاء التسمية</button>
               <button id="export-bookmarks" type="button">تصدير</button>
               <button id="import-bookmarks" type="button">استيراد</button>
             </div>
             <input id="bookmark-file" type="file" accept=".json,application/json" hidden />
             <p id="bookmark-message" role="status" aria-live="polite"></p>
+            <div class="timing">
+              <label for="sequence-duration">انتقال (ث)<input id="sequence-duration" type="number" min="0.5" max="30" step="0.5" value="2" /></label>
+              <label for="sequence-hold">توقف (ث)<input id="sequence-hold" type="number" min="0" max="30" step="0.5" value="2" /></label>
+            </div>
+            <div class="actions">
+              <button id="play-bookmarks" type="button" disabled>تشغيل التسلسل</button>
+              <button id="stop-bookmarks" type="button" disabled>إيقاف</button>
+            </div>
             <ul id="bookmark-list" aria-label="اللقطات المحفوظة"></ul>
           </details>
           <div id="status" role="status" aria-live="polite" hidden></div>

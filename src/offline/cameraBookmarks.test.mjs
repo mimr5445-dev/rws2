@@ -41,6 +41,7 @@ class Element {
   append(...children) { this.children.push(...children); }
   replaceChildren() { this.children = []; }
   setAttribute() {}
+  focus() {}
   click() { return this.listeners.click?.(); }
 }
 
@@ -57,7 +58,7 @@ async function withPanel(storage, run) {
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
   const flights = [];
   try {
-    mountBookmarkPanel({ pose: () => pose, flyTo(...args) { flights.push(args); return { done: Promise.resolve() }; } });
+    mountBookmarkPanel({ pose: () => pose, flyTo(...args) { flights.push(args); return { done: Promise.resolve('complete'), cancel() {} }; } });
     await run((id) => document.getElementById(id), flights);
   } finally {
     if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument); else delete globalThis.document;
@@ -105,5 +106,36 @@ test('blocked storage leaves in-memory bookmarks usable with an explicit warning
     get('save-bookmark').click();
     assert.equal(get('bookmark-list').children.length, 1);
     assert.match(get('bookmark-message').textContent, /الذاكرة فقط/);
+  });
+});
+
+
+test('panel renames and reorders shots without changing saved camera poses', async () => {
+  let stored = serializeBookmarks([cameraBookmark('أ', pose), cameraBookmark('ب', { ...pose, lon: 50 })]);
+  await withPanel({ getItem: () => stored, setItem: (_, value) => { stored = value; } }, async (get) => {
+    get('bookmark-list').children[0].children[2].click();
+    get('bookmark-name').value = 'الاسم الجديد';
+    get('save-bookmark').click();
+    assert.equal(parseBookmarks(stored)[0].name, 'الاسم الجديد');
+    assert.equal(parseBookmarks(stored)[0].lon, pose.lon);
+    get('bookmark-list').children[0].children[4].click();
+    assert.deepEqual(parseBookmarks(stored).map((b) => b.name), ['ب', 'الاسم الجديد']);
+    get('bookmark-list').children[1].children[3].click();
+    assert.deepEqual(parseBookmarks(stored).map((b) => b.name), ['الاسم الجديد', 'ب']);
+  });
+});
+
+test('panel plays saved shots and restores editing controls on completion', async () => {
+  const stored = serializeBookmarks([cameraBookmark('أ', pose), cameraBookmark('ب', pose)]);
+  await withPanel({ getItem: () => stored, setItem() {} }, async (get, flights) => {
+    get('sequence-duration').value = '3';
+    get('sequence-hold').value = '0';
+    const playing = get('play-bookmarks').click();
+    assert.equal(get('import-bookmarks').disabled, true);
+    assert.equal(get('stop-bookmarks').disabled, false);
+    await playing;
+    assert.equal(flights.length, 2);
+    assert.equal(flights[0][1].durationS, 3);
+    assert.equal(get('import-bookmarks').disabled, false);
   });
 });
