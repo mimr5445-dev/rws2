@@ -154,3 +154,15 @@ test('unexpected encoder stop during playback rejects the partial recording', as
     assert.deepEqual(stoppedTracks, [true]);
   });
 });
+
+
+test('cancelled recording does not clear a replacement single-shot preview', async () => {
+  await withRecorder(async ({ viewer, renderer }) => {
+    const controller = new AbortController(); let clear = 0, release;
+    const playback = { playing: false, previewing: false, prepare() {}, clearPreview() { clear++; },
+      playSnapshot() { return new Promise(resolve => { release = resolve; this.playing = true; setTimeout(() => controller.abort(), 5); }); },
+      stop() { release?.('stopped'); this.playing = false; this.previewing = true; } };
+    await assert.rejects(recordSequence({ viewer, renderer, credits: 'source', playback, project, signal: controller.signal }), /أُلغي/);
+    assert.equal(clear, 0);
+  });
+});

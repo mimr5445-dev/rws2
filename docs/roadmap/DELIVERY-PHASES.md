@@ -25,5 +25,8 @@ Real-time scene-only WebM with credits and shot content selection, cancellation,
 ## Phase G — Recording reliability (implemented; deployed acceptance pending)
 Freeze project snapshot, ensure first shot is rendered before capture stream creation, cancel preparation/recording on scene or project interruption, reject resize and unexpected encoder stop. Independent encoded-frame inspection and automated interruption tests passed. See [phase record](../operations/sessions/RW-20261202-015-video-reliability-phase.md).
 
+## Phase H — Shot workflow (implemented; deployed acceptance pending)
+Copy an existing shot, optionally replace its pose with the current camera, and preview its shared-item selection with filtered PNG output. [Phase record](../operations/sessions/RW-20261202-016-shot-workflow-phase.md).
+
 ## Later candidates (not implemented)
 Independent per-shot content tracks and richer timeline editing; deterministic export/MP4/audio and broader video capability/performance/output acceptance. Do not infer support from unified JSON or sequence preview.

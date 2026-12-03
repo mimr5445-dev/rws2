@@ -105,7 +105,7 @@ export async function recordSequence({ renderer, viewer, credits, playback, proj
     return blob;
   } finally {
     clearTimeout(timer); cancelAnimationFrame(raf); off();
-    if (!playback.playing) playback.clearPreview?.();
+    if (!playback.playing && !playback.previewing) playback.clearPreview?.();
     signal.removeEventListener('abort', abort); document.removeEventListener('visibilitychange', hidden);
     intentionalStop = true;
     try { if (recorder && recorder.state !== 'inactive') recorder.stop(); }

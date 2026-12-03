@@ -1,0 +1,3 @@
+# Shot workflow browser evidence
+
+`result.json` lists observed requests and checks. Real headless Chromium 158/SwiftShader, 390×844 viewport, fresh context, service workers blocked, routing disables cache and aborts off-origin HTTP(S). `shot-editor-phone.png` shows editing in the separate scrollable tools row. `preview-filtered.png` and `preview-cleared.png` are actual PNG downloads before and after ending preview; the synthetic marker is absent and present respectively. `project-export.json` contains the duplicate and updated pose. `sequence.webm` is actual test video, with `first-frame.png` independently extracted by QA-only FFmpeg. No physical phone/Vercel or whole-machine offline acceptance implied.
