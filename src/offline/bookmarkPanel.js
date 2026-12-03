@@ -1,3 +1,4 @@
+import { createBookmarkSequence, sequenceTiming } from './bookmarkSequence.js';
 import { BOOKMARK_KEY, MAX_BOOKMARKS, MAX_BOOKMARK_BYTES, cameraBookmark, parseBookmarks, serializeBookmarks, bookmarkFlight } from './cameraBookmarks.js';
 
 export function mountBookmarkPanel(camera) {
@@ -6,6 +7,14 @@ export function mountBookmarkPanel(camera) {
   const name = document.getElementById('bookmark-name');
   const upload = document.getElementById('bookmark-file');
   let bookmarks = [];
+  let editingIndex = null;
+  const resetEdit = () => {
+    editingIndex = null;
+    name.value = '';
+    document.getElementById('save-bookmark').textContent = 'حفظ الزاوية';
+    document.getElementById('cancel-bookmark-edit').hidden = true;
+    document.getElementById('save-bookmark').disabled = bookmarks.length >= MAX_BOOKMARKS;
+  };
   const say = (text) => { message.textContent = text; };
   try {
     const stored = localStorage.getItem(BOOKMARK_KEY);
@@ -21,6 +30,23 @@ export function mountBookmarkPanel(camera) {
       say('تعذّر الحفظ الدائم؛ اللقطات في الذاكرة فقط. صدّر نسخة قبل إغلاق الصفحة.');
     }
   };
+  const sequence = createBookmarkSequence(camera, {
+    onState(state) {
+      say(state.playing ? `تشغيل ${state.index + 1}/${state.count}: ${state.name}` :
+        state.reason === 'complete' ? 'اكتمل عرض اللقطات.' : state.reason === 'error' ? 'تعذّر إكمال العرض.' : 'توقف العرض.');
+      render();
+    },
+  });
+  document.getElementById('play-bookmarks').addEventListener('click', async () => {
+    try {
+      resetEdit();
+      const timing = sequenceTiming(Number(document.getElementById('sequence-duration').value), Number(document.getElementById('sequence-hold').value));
+      await sequence.play(bookmarks, timing);
+    } catch (error) { say(error.message); }
+  });
+  document.getElementById('stop-bookmarks').addEventListener('click', () => sequence.stop());
+  document.getElementById('cancel-bookmark-edit').addEventListener('click', resetEdit);
+  document.addEventListener?.('visibilitychange', () => { if (document.hidden) sequence.stop(); });
   const render = () => {
     list.replaceChildren();
     for (const [index, bookmark] of bookmarks.entries()) {
@@ -43,20 +69,59 @@ export function mountBookmarkPanel(camera) {
       remove.textContent = 'حذف';
       remove.setAttribute('aria-label', `حذف اللقطة: ${bookmark.name}`);
       remove.addEventListener('click', () => {
+        if (sequence.playing) return;
+        resetEdit();
         bookmarks.splice(index, 1);
         persist();
         render();
       });
-      row.append(go, remove);
+      const rename = document.createElement('button');
+      rename.type = 'button';
+      rename.textContent = 'تسمية';
+      rename.setAttribute('aria-label', `تعديل اسم: ${bookmark.name}`);
+      rename.addEventListener('click', () => {
+        editingIndex = index;
+        name.value = bookmark.name;
+        document.getElementById('save-bookmark').textContent = 'تحديث الاسم';
+        document.getElementById('save-bookmark').disabled = false;
+        document.getElementById('cancel-bookmark-edit').hidden = false;
+        name.focus();
+      });
+      const up = document.createElement('button');
+      const down = document.createElement('button');
+      up.type = down.type = 'button';
+      up.textContent = '↑'; down.textContent = '↓';
+      up.setAttribute('aria-label', `تقديم: ${bookmark.name}`);
+      down.setAttribute('aria-label', `تأخير: ${bookmark.name}`);
+      const move = (offset) => {
+        const next = index + offset;
+        if (next < 0 || next >= bookmarks.length || sequence.playing) return;
+        [bookmarks[index], bookmarks[next]] = [bookmarks[next], bookmarks[index]];
+        resetEdit(); persist(); render();
+      };
+      up.addEventListener('click', () => move(-1));
+      down.addEventListener('click', () => move(1));
+      for (const button of [go, remove, rename, up, down]) button.disabled = sequence.playing;
+      up.disabled ||= index === 0;
+      down.disabled ||= index === bookmarks.length - 1;
+      row.append(go, remove, rename, up, down);
       list.append(row);
     }
-    document.getElementById('save-bookmark').disabled = bookmarks.length >= MAX_BOOKMARKS;
+    document.getElementById('save-bookmark').disabled = sequence.playing || (editingIndex === null && bookmarks.length >= MAX_BOOKMARKS);
+    for (const id of ['import-bookmarks', 'bookmark-name', 'sequence-duration', 'sequence-hold', 'cancel-bookmark-edit'])
+      document.getElementById(id).disabled = sequence.playing;
+    document.getElementById('play-bookmarks').disabled = sequence.playing || !bookmarks.length;
+    document.getElementById('stop-bookmarks').disabled = !sequence.playing;
   };
   document.getElementById('save-bookmark').addEventListener('click', () => {
     try {
-      if (bookmarks.length >= MAX_BOOKMARKS) throw new Error('الحد الأقصى 20 لقطة.');
-      bookmarks.push(cameraBookmark(name.value, camera.pose()));
-      name.value = '';
+      if (sequence.playing) return;
+      if (editingIndex !== null) bookmarks[editingIndex] = cameraBookmark(name.value, bookmarks[editingIndex]);
+      else {
+        if (bookmarks.length >= MAX_BOOKMARKS) throw new Error('الحد الأقصى 20 لقطة.');
+        bookmarks.push(cameraBookmark(name.value, camera.pose()));
+      }
+      resetEdit();
       persist();
       render();
     } catch (error) { say(error.message); }
@@ -80,12 +145,15 @@ export function mountBookmarkPanel(camera) {
     try {
       if (file.size > MAX_BOOKMARK_BYTES) throw new Error('الملف أكبر من الحد المسموح.');
       const incoming = parseBookmarks(await file.text());
+      if (sequence.playing) throw new Error('أوقف العرض قبل الاستيراد.');
       // Import is additive, never silently replaces the user's existing shots.
       if (incoming.length + bookmarks.length > MAX_BOOKMARKS) throw new Error('الاستيراد يتجاوز الحد: 20 لقطة. احذف بعض اللقطات أولًا.');
+      resetEdit();
       bookmarks.push(...incoming);
       persist();
       render();
     } catch (error) { say(error.message); }
   });
   render();
+  return { stop: () => sequence.stop() };
 }
