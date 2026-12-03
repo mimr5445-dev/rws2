@@ -4,13 +4,14 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 
 const require = createRequire(resolve(process.env.BROWSER_DEPS ?? '/tmp/rws2-browser', 'package.json'));
 const { chromium: playwright } = require('playwright-core');
 const chromium = (await import(pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default;
 const base = process.env.LOCAL_TEST_URL ?? 'http://127.0.0.1:4180';
 const origin = new URL(base).origin;
-const output = resolve(process.env.BROWSER_EVIDENCE ?? `browser-evidence/video-phase-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+const output = resolve(process.env.BROWSER_EVIDENCE ?? `browser-evidence/video-reliability-${new Date().toISOString().replace(/[:.]/g, '-')}`);
 await mkdir(output, { recursive: true });
 const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args.filter((arg) => !['--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(arg)), headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block', acceptDownloads: true });
@@ -127,8 +128,32 @@ try {
       return { width: video.videoWidth, height: video.videoHeight, lit, changed };
     } finally { URL.revokeObjectURL(url); }
   }, [...videoBytes]);
-  assert.ok(decoded.width > 100 && decoded.height > 100 && decoded.lit > 1000 && decoded.changed > 1000, JSON.stringify(decoded));
+  assert.ok(decoded.width > 100 && decoded.height > 100 && decoded.lit > 1000, JSON.stringify(decoded));
   checks.push('webm-download-and-browser-decode');
+  if (process.env.QA_FFMPEG) {
+    const rawPath = resolve(output, 'first-frame.rgb');
+    const pngPath = resolve(output, 'first-frame.png');
+    for (const [path, args] of [[rawPath, ['-f', 'rawvideo', '-pix_fmt', 'rgb24']], [pngPath, []]]) {
+      const ff = spawnSync(process.env.QA_FFMPEG, ['-loglevel', 'error', '-y', '-i', videoPath, '-frames:v', '1', ...args, path]);
+      assert.equal(ff.status, 0, `independent decode failed: ${ff.stderr}`);
+    }
+    const raw = await readFile(rawPath), width = decoded.width;
+    let yellow = 0, lit = 0;
+    for (let y = 180; y < 270; y++) for (let x = 100; x < 300; x++) {
+      const i = (y * width + x) * 3, [r, g, b] = raw.subarray(i, i + 3);
+      if (r > 180 && g > 130 && b < 150 && r > b * 1.4) yellow++;
+      if (r + g + b > 40) lit++;
+    }
+    assert.ok(lit > 1000 && yellow < 15, `first decoded frame missing scene or contains excluded marker: ${lit}/${yellow}`);
+    const lastPath = resolve(output, 'last-frame.rgb');
+    const lastDecode = spawnSync(process.env.QA_FFMPEG, ['-loglevel', 'error', '-y', '-i', videoPath, '-vf', 'reverse', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', lastPath]);
+    assert.equal(lastDecode.status, 0, `last frame decode failed: ${lastDecode.stderr}`);
+    const last = await readFile(lastPath); assert.equal(last.length, raw.length);
+    let different = 0; for (let i = 0; i < raw.length; i += 3) if (Math.abs(raw[i]-last[i]) + Math.abs(raw[i+1]-last[i+1]) + Math.abs(raw[i+2]-last[i+2]) > 35) different++;
+    assert.ok(different > 1000, `expected camera motion, changed pixels: ${different}`);
+    const { unlink } = await import('node:fs/promises'); await unlink(rawPath); await unlink(lastPath);
+    checks.push('independent-first-frame-no-excluded-marker', 'independent-camera-motion');
+  }
   let cancelledDownloads = 0;
   const countCancelledDownload = () => cancelledDownloads++;
   page.on('download', countCancelledDownload);
@@ -140,6 +165,25 @@ try {
   page.off('download', countCancelledDownload);
   assert.equal(cancelledDownloads, 0);
   checks.push('video-cancellation');
+  // Freeze settling to exercise cancellation before recording/playback starts.
+  await page.evaluate(() => { const r = window.globeEngine.renderer; window.originalWhenSettled = r.whenSettled; r.whenSettled = () => new Promise(() => {}); });
+  page.on('download', countCancelledDownload);
+  await page.locator('#export-video').click();
+  await page.locator('#world-view').click();
+  await page.waitForFunction(() => document.getElementById('cancel-video').hidden, null, { timeout: 5000 });
+  await page.evaluate(() => { window.globeEngine.renderer.whenSettled = window.originalWhenSettled; delete window.originalWhenSettled; });
+  await page.waitForTimeout(500); page.off('download', countCancelledDownload);
+  assert.equal(cancelledDownloads, 0);
+  checks.push('scene-action-cancels-video-preparation');
+  await page.waitForFunction(() => Math.abs(window.globeEngine.renderer.camera.pose().height - 23500000) < 1000);
+  page.on('download', countCancelledDownload);
+  await page.locator('#export-video').click();
+  await page.waitForFunction(() => !document.getElementById('stop-bookmarks').disabled, null, { timeout: 30000 });
+  await page.locator('#world-view').click();
+  await page.waitForFunction(() => document.getElementById('cancel-video').hidden, null, { timeout: 10000 });
+  await page.waitForTimeout(500); page.off('download', countCancelledDownload);
+  assert.equal(cancelledDownloads, 0);
+  checks.push('scene-action-cancels-active-recording');
   const downloaded = page.waitForEvent('download', { timeout: 30000 });
   await page.locator('#export-png').click();
   const download = await downloaded;

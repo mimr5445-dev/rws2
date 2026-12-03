@@ -9,6 +9,9 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
   const upload = document.getElementById('bookmark-file');
   let bookmarks = [];
   let editingIndex = null;
+  let activeShots = [];
+  const interruptListeners = new Set();
+  const stop = () => { for (const listener of interruptListeners) listener(); sequence.stop(); };
   const resetEdit = () => {
     editingIndex = null;
     name.value = '';
@@ -52,24 +55,28 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
   });
   const sequence = createBookmarkSequence(camera, {
     onState(state) {
-      if (state.playing) onShot(bookmarks[state.index]); else onPlaybackEnd();
+      if (state.playing) onShot(activeShots[state.index]); else onPlaybackEnd();
       say(state.playing ? `تشغيل ${state.index + 1}/${state.count}: ${state.name}` :
         state.reason === 'complete' ? 'اكتمل عرض اللقطات.' : state.reason === 'error' ? 'تعذّر إكمال العرض.' : 'توقف العرض.');
       render();
     },
   });
-  const play = () => {
+  const playSnapshot = (shots, timing) => {
     resetEdit();
-    const timing = readTiming();
     beforePlay();
-    return sequence.play(bookmarks, timing);
+    activeShots = shots.map(shot => ({ ...shot, ...(shot.contentIds === undefined ? {} : { contentIds: [...shot.contentIds] }) }));
+    return sequence.play(activeShots, timing);
+  };
+  const play = () => {
+    stop();
+    return playSnapshot(bookmarks, readTiming());
   };
   document.getElementById('play-bookmarks').addEventListener('click', async () => {
     try { await play(); } catch (error) { say(error.message); }
   });
-  document.getElementById('stop-bookmarks').addEventListener('click', () => sequence.stop());
+  document.getElementById('stop-bookmarks').addEventListener('click', stop);
   document.getElementById('cancel-bookmark-edit').addEventListener('click', resetEdit);
-  document.addEventListener?.('visibilitychange', () => { if (document.hidden) sequence.stop(); });
+  document.addEventListener?.('visibilitychange', () => { if (document.hidden) stop(); });
   const render = () => {
     list.replaceChildren();
     for (const [index, bookmark] of bookmarks.entries()) {
@@ -205,7 +212,11 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
   render();
   projectStore?.subscribe((project, reason) => {
     if (reason !== 'replace') { bookmarks = project.bookmarks; return; }
-    sequence.stop(); bookmarks = project.bookmarks; loadTiming(project.timing); resetEdit(); render();
+    stop(); bookmarks = project.bookmarks; loadTiming(project.timing); resetEdit(); render();
   });
-  return { play, prepare() { beforePlay(); onShot(bookmarks[0]); }, clearPreview: onPlaybackEnd, stop: () => sequence.stop(), get playing() { return sequence.playing; } };
+  return {
+    play, playSnapshot, prepare(shot) { beforePlay(); onShot(shot); }, clearPreview: onPlaybackEnd, stop,
+    onInterrupt(listener) { interruptListeners.add(listener); return () => interruptListeners.delete(listener); },
+    get playing() { return sequence.playing; },
+  };
 }

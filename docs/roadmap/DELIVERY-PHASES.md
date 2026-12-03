@@ -22,5 +22,8 @@ During sequence playback each shot inherits all shared items or chooses a subset
 ## Phase F — Browser WebM recording (implemented; deployed acceptance pending)
 Real-time scene-only WebM with credits and shot content selection, cancellation, bounded duration/size and codec detection. No MP4/audio or deterministic/4K promise. See [phase record](../operations/sessions/RW-20261202-014-local-video-phase.md).
 
+## Phase G — Recording reliability (implemented; deployed acceptance pending)
+Freeze project snapshot, ensure first shot is rendered before capture stream creation, cancel preparation/recording on scene or project interruption, reject resize and unexpected encoder stop. Independent encoded-frame inspection and automated interruption tests passed. See [phase record](../operations/sessions/RW-20261202-015-video-reliability-phase.md).
+
 ## Later candidates (not implemented)
 Independent per-shot content tracks and richer timeline editing; deterministic export/MP4/audio and broader video capability/performance/output acceptance. Do not infer support from unified JSON or sequence preview.
