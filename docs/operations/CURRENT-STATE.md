@@ -7,7 +7,11 @@
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest delivery — Phase H: shot workflow
+## Latest delivery — Phase I: explanatory arrow and range
+
+Two-point directional arrows and two-point illustrative circular ranges integrate with shared content, project/shot selection, PNG and WebM. WGS84-derived radius 100 m–1000 km; circle is approximate and not coverage/terrain/borders. Old builds reject the new item kinds. **890 full / 75 focused tests**, **173 build modules** passed; packaged Chromium tested creation, far-side behavior, project round-trip, selected preview PNG and WebM under blocked off-origin HTTP(S). See [phase record](sessions/RW-20261202-017-scene-symbols-phase.md). Vercel and real-phone acceptance remain open.
+
+## Previous delivery — Phase H: shot workflow
 
 Duplicate shots, opt in to update their saved camera pose, and preview one shot's item subset; preview can be exported as PNG and ends explicitly or on navigation. Shot writes validate before replacing state and old asynchronous part imports cannot append after project replacement. **884 full / 69 focused tests**, **173 build modules** passed; packaged Chromium checked copy/pose/export/import/reload and filtered-versus-restored PNG alongside video regressions. See [phase record](sessions/RW-20261202-016-shot-workflow-phase.md). Phone and Vercel acceptance remain open.
 

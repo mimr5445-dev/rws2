@@ -29,3 +29,27 @@ test('content renderer owns only its entities and hides content without removing
   assert.equal(entities.size, 1);
   assert.equal(frames, 3);
 });
+
+test('arrow material shows direction and circular range uses bounded surface radius at center', async () => {
+  const { PolylineArrowMaterialProperty } = await import('cesium');
+  const entities = new Set();
+  const viewer = { camera: { positionWC: Cartesian3.fromDegrees(0, 0, 10000000) }, entities: {
+    add(spec) { entities.add(spec); return spec; }, remove(spec) { entities.delete(spec); },
+  }, scene: { globe: { ellipsoid: Ellipsoid.WGS84 }, requestRender() {} } };
+  const layer = createContentLayer(viewer);
+  const start = { lon: 0, lat: 0 }, end = { lon: 1, lat: 0 };
+  layer.render([{ kind: 'arrow', title: 'اتجاه', color: '#ff0000', points: [start, end] },
+    { kind: 'circle', title: 'نطاق', color: '#00ff00', points: [start, end] }], null, true);
+  const arrow = [...entities].find(e => e.polyline), circle = [...entities].find(e => e.ellipse);
+  assert.ok(arrow.polyline.material instanceof PolylineArrowMaterialProperty);
+  assert.equal(arrow.point, undefined, 'arrowhead is not covered by a point');
+  assert.equal(arrow.polyline.width, 18);
+  assert.equal(arrow.polyline.positions.length, 2);
+  assert.ok(Math.abs(circle.ellipse.semiMajorAxis - 111319.490793) < 0.001);
+  assert.equal(circle.ellipse.semiMajorAxis, circle.ellipse.semiMinorAxis);
+  assert.ok(Cartesian3.distance(circle.position, Cartesian3.fromDegrees(0, 0, 5000)) < 0.01);
+  assert.equal(circle.label.show.getValue(), true);
+  viewer.camera.positionWC = Cartesian3.fromDegrees(180, 0, 10000000);
+  assert.equal(circle.label.show.getValue(), false);
+  layer.render([], null, true); assert.equal(entities.size, 0);
+});

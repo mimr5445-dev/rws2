@@ -28,5 +28,8 @@ Freeze project snapshot, ensure first shot is rendered before capture stream cre
 ## Phase H — Shot workflow (implemented; deployed acceptance pending)
 Copy an existing shot, optionally replace its pose with the current camera, and preview its shared-item selection with filtered PNG output. [Phase record](../operations/sessions/RW-20261202-016-shot-workflow-phase.md).
 
+## Phase I — Explanatory scene symbols (implemented; deployed acceptance pending)
+Local two-point directional arrows and illustrative circular ranges with bounded WGS84-derived radius integrate with project, per-shot selection and output. Older builds reject these new item kinds. [Phase record](../operations/sessions/RW-20261202-017-scene-symbols-phase.md).
+
 ## Later candidates (not implemented)
 Independent per-shot content tracks and richer timeline editing; deterministic export/MP4/audio and broader video capability/performance/output acceptance. Do not infer support from unified JSON or sequence preview.
