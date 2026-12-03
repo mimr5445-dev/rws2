@@ -195,6 +195,7 @@ export function createEarthTilePainter(featureCollection, {
   ocean = OCEAN,
   border = BORDER,
   grid = true,
+  transparent = false,
 } = {}) {
   if (featureCollection?.type !== 'FeatureCollection' || !Array.isArray(featureCollection.features))
     throw new TypeError('Expected a GeoJSON FeatureCollection');
@@ -207,8 +208,7 @@ export function createEarthTilePainter(featureCollection, {
     const size = canvas.width;
     const bounds = geographicTileBounds(tile);
     ctx.clearRect(0, 0, size, size);
-    ctx.fillStyle = ocean;
-    ctx.fillRect(0, 0, size, size);
+    if (!transparent) { ctx.fillStyle = ocean; ctx.fillRect(0, 0, size, size); }
     if (grid) drawGraticule(ctx, bounds, size);
 
     ctx.save();
@@ -218,8 +218,7 @@ export function createEarthTilePainter(featureCollection, {
     for (const polygon of polygons) {
       if (!overlaps(polygon.bounds, bounds)) continue;
       if (!tracePolygon(ctx, polygon.rings, bounds, size)) continue;
-      ctx.fillStyle = paletteColor(polygon.id, palette);
-      ctx.fill('evenodd');
+      if (!transparent) { ctx.fillStyle = paletteColor(polygon.id, palette); ctx.fill('evenodd'); }
       ctx.strokeStyle = border;
       ctx.lineWidth = 0.58;
       ctx.stroke();
@@ -233,6 +232,7 @@ export function createEarthStarter(topology) {
   return {
     countries,
     drawTile: createEarthTilePainter(countries),
+    drawBorders: createEarthTilePainter(countries, { transparent: true, grid: false, border: 'rgba(246, 244, 229, 0.68)' }),
     countryCount: countries.features.length,
   };
 }

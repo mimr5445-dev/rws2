@@ -1,0 +1,467 @@
+{
+  "status": "PASS",
+  "testedAt": "2026-12-03T05:43:47.411Z",
+  "browser": "158.0.8127.0",
+  "webSecurityDisabled": false,
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "method": "fresh context, cache disabled by Playwright routing; all off-origin HTTP(S) requests aborted; local server allowed; service workers blocked",
+  "checks": [
+    "cold-start-local-assets",
+    "local-natural-raster-and-political-switch",
+    "tools-reserve-map-space",
+    "marker-created-from-map",
+    "circle-and-directional-arrow-created",
+    "symbols-hidden-on-far-side",
+    "duplicate-shot-and-update-only-copy-pose",
+    "preview-subset-png-and-restore",
+    "preview-clears-on-scene-navigation",
+    "unified-project-export-confirm-import-undo",
+    "per-shot-timing-and-playback",
+    "selected-symbols-shot-export-import",
+    "webm-download-and-browser-decode",
+    "independent-first-frame-no-excluded-marker",
+    "independent-camera-motion",
+    "video-cancellation",
+    "scene-action-cancels-video-preparation",
+    "scene-action-cancels-active-recording",
+    "png-download",
+    "wheel-zoom",
+    "drag-rotate",
+    "content-reload",
+    "project-name-and-timing-reload",
+    "world-sanaa-controls",
+    "missing-raster-political-fallback",
+    "raster-tile-error-fallback"
+  ],
+  "external": [],
+  "errors": [],
+  "requests": [
+    {
+      "url": "http://127.0.0.1:4180/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Widgets/widgets.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/contract-BF5uEQ-Q.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/index-17_n1NrW.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Cesium.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/countries-50m.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/approximateTerrainHeights.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/IAU2006_XYS/IAU2006_XYS_18.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/bright_stars-DPiDMsa5.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nx--77adsG5.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_py-DK_RQ1bz.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_ny-31nO3QIg.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_pz-BjHR6wSm.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nz-CRH9qMp4.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/moonSmall.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/1/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/2/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/2/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/3/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/3/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Widgets/widgets.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/contract-BF5uEQ-Q.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/index-17_n1NrW.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Cesium.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/countries-50m.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/approximateTerrainHeights.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/IAU2006_XYS/IAU2006_XYS_18.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/bright_stars-DPiDMsa5.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nx--77adsG5.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_py-DK_RQ1bz.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_ny-31nO3QIg.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_pz-BjHR6wSm.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nz-CRH9qMp4.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/moonSmall.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/1/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/2/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/2/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/3/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/3/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/5/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/4/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/1/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/0/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/1/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/4/3.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/5/3.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/5/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/4/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/6/3.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/3/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/3/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/3/3.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/2/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/2/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/1/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/1/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/0/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/0/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/1/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/2/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/1/3.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/3/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/2/3.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/5/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/4/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/6/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Widgets/widgets.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/contract-BF5uEQ-Q.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/index-17_n1NrW.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Cesium.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/data-packs/earth-starter/countries-50m.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/approximateTerrainHeights.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/IAU2006_XYS/IAU2006_XYS_18.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/bright_stars-DPiDMsa5.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nx--77adsG5.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_py-DK_RQ1bz.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_ny-31nO3QIg.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_pz-BjHR6wSm.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/assets/milkyway_nz-CRH9qMp4.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/moonSmall.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/1/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/2/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/2/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/3/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/3/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/4/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/5/2.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/1/0.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/4/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/5/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/1/1/1.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/5/3.jpg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4180/cesium/Assets/Textures/NaturalEarthII/2/4/3.jpg",
+      "status": 200
+    }
+  ]
+}

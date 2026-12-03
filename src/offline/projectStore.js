@@ -8,13 +8,15 @@ export function normalizeProject(value) {
   if (value?.format !== 'rws2-project' || value.version !== 1 || typeof value.name !== 'string' ||
       !value.name.trim() || value.name.trim().length > 80 || typeof value.contentVisible !== 'boolean')
     throw new Error('صيغة المشروع أو اسمه غير صالح.');
+  const mapStyle = value.mapStyle === undefined ? 'natural' : value.mapStyle;
+  if (!['natural', 'political'].includes(mapStyle)) throw new Error('نمط الخريطة غير صالح.');
   const bookmarks = parseBookmarks(serializeBookmarks(value.bookmarks));
   const items = parseContent(serializeContent(value.items));
   const ids = new Set(items.map(item => item.id));
   if (bookmarks.some(shot => shot.contentIds?.some(id => !ids.has(id))))
     throw new Error('تحتوي لقطة على عنصر غير موجود في المشروع.');
   const timing = sequenceTiming(value.timing?.durationS, value.timing?.holdS);
-  return { format: 'rws2-project', version: 1, name: value.name.trim(), bookmarks, items, timing, contentVisible: value.contentVisible };
+  return { format: 'rws2-project', version: 1, name: value.name.trim(), bookmarks, items, timing, contentVisible: value.contentVisible, mapStyle };
 }
 export function serializeProject(value) {
   const text = JSON.stringify(normalizeProject(value), null, 2);
@@ -28,7 +30,7 @@ export function parseProject(text) {
   return normalizeProject(value);
 }
 export function emptyProject() {
-  return { format: 'rws2-project', version: 1, name: 'مشروع جديد', bookmarks: [], items: [], timing: { durationS: 2, holdS: 2 }, contentVisible: true };
+  return { format: 'rws2-project', version: 1, name: 'مشروع جديد', bookmarks: [], items: [], timing: { durationS: 2, holdS: 2 }, contentVisible: true, mapStyle: 'natural' };
 }
 
 /** One canonical storage key; validate the full snapshot before any state change. */

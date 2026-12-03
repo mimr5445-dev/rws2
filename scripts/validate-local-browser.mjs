@@ -11,7 +11,7 @@ const { chromium: playwright } = require('playwright-core');
 const chromium = (await import(pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default;
 const base = process.env.LOCAL_TEST_URL ?? 'http://127.0.0.1:4180';
 const origin = new URL(base).origin;
-const output = resolve(process.env.BROWSER_EVIDENCE ?? `browser-evidence/scene-symbols-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+const output = resolve(process.env.BROWSER_EVIDENCE ?? `browser-evidence/visual-resilience-${new Date().toISOString().replace(/[:.]/g, '-')}`);
 await mkdir(output, { recursive: true });
 const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args.filter((arg) => !['--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials'].includes(arg)), headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'block', acceptDownloads: true });
@@ -38,7 +38,32 @@ try {
     assert.equal(await page.locator('#tools-panel').isVisible(), false);
   });
   await page.screenshot({ path: resolve(output, 'phone-collapsed.png') });
+  assert.equal(await page.locator('#map-natural').getAttribute('aria-pressed'), 'true');
+  assert.ok(requests.some(r => r.url.includes('/NaturalEarthII/') && r.url.endsWith('.jpg') && r.status === 200), 'local raster must load');
+  const naturalPixels = await page.evaluate(() => { const source = document.querySelector('#globe canvas'), c = document.createElement('canvas'); c.width=source.width; c.height=source.height; c.getContext('2d').drawImage(source,0,0); return c.toDataURL(); });
   await page.locator('#tools-toggle').click();
+  await page.locator('#map-political').click();
+  await page.evaluate(() => window.globeEngine.renderer.whenSettled({ timeoutMs: 15000 }));
+  assert.equal(await page.locator('#map-political').getAttribute('aria-pressed'), 'true');
+  await page.screenshot({ path: resolve(output, 'phone-political.png') });
+  const stylesDifferent = await page.evaluate(async initial => {
+    const img = new Image(); img.src = initial; await img.decode();
+    const source = document.querySelector('#globe canvas'), c = document.createElement('canvas'); c.width=source.width; c.height=source.height; const ctx=c.getContext('2d');
+    ctx.drawImage(img,0,0,c.width,c.height); const a=ctx.getImageData(0,0,c.width,c.height).data;
+    ctx.drawImage(source,0,0); const b=ctx.getImageData(0,0,c.width,c.height).data;
+    let changed=0; for(let i=0;i<a.length;i+=4) if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>45) changed++;
+    return changed;
+  }, naturalPixels);
+  assert.ok(stylesDifferent > 1000, `map styles should be visibly different: ${stylesDifferent}`);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.globeEngine, null, { timeout: 30000 });
+  await page.locator('#tools-toggle').click();
+  assert.equal(await page.locator('#map-political').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('rws2.project.v1')).mapStyle), 'political');
+  await page.locator('#map-natural').click();
+  await page.evaluate(() => window.globeEngine.renderer.whenSettled({ timeoutMs: 15000 }));
+  assert.equal(await page.locator('#map-natural').getAttribute('aria-pressed'), 'true');
+  checks.push('local-natural-raster-and-political-switch');
   await check('tools-reserve-map-space', async () => {
     const map = await page.locator('#map-area').boundingBox();
     const tools = await page.locator('#tools-panel').boundingBox();
@@ -54,6 +79,7 @@ try {
   await page.evaluate(() => window.globeEngine.renderer.whenSettled({ timeoutMs: 15000 }));
   await page.locator('#content-panel summary').click();
   await page.locator('#content-title').fill('Local test marker');
+  await page.locator('#content-color').fill('#ff00ff');
   await page.locator('#add-marker').click();
   const canvas = page.locator('#globe canvas').first();
   const box = await canvas.boundingBox();
@@ -163,6 +189,7 @@ try {
   const projectText = await readFile(projectPath, 'utf8');
   const project = JSON.parse(projectText);
   assert.equal(project.name, 'Local test project');
+  assert.equal(project.mapStyle, 'natural');
   assert.deepEqual(project.items.map(item => item.kind), ['marker', 'circle', 'arrow']);
   assert.equal(project.bookmarks.length, 2);
   assert.equal(project.bookmarks[1].name, 'World duplicate');
@@ -223,13 +250,13 @@ try {
       assert.equal(ff.status, 0, `independent decode failed: ${ff.stderr}`);
     }
     const raw = await readFile(rawPath), width = decoded.width;
-    let yellow = 0, lit = 0;
+    let magenta = 0, lit = 0;
     for (let y = 180; y < 270; y++) for (let x = 100; x < 300; x++) {
       const i = (y * width + x) * 3, [r, g, b] = raw.subarray(i, i + 3);
-      if (r > 180 && g > 130 && b < 150 && r > b * 1.4) yellow++;
+      if (r > 195 && g < 90 && b > 195) magenta++;
       if (r + g + b > 40) lit++;
     }
-    assert.ok(lit > 1000 && yellow < 15, `first decoded frame missing scene or contains excluded marker: ${lit}/${yellow}`);
+    assert.ok(lit > 1000 && magenta < 15, `first decoded frame missing scene or contains excluded marker: ${lit}/${magenta}`);
     const lastPath = resolve(output, 'last-frame.rgb');
     const lastDecode = spawnSync(process.env.QA_FFMPEG, ['-loglevel', 'error', '-y', '-i', videoPath, '-vf', 'reverse', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', lastPath]);
     assert.equal(lastDecode.status, 0, `last frame decode failed: ${lastDecode.stderr}`);
@@ -293,6 +320,8 @@ try {
   assert.equal(await page.locator('#content-list li').count(), 3);
   const restoredProject = await page.evaluate(() => JSON.parse(localStorage.getItem('rws2.project.v1')));
   assert.equal(restoredProject.name, 'Local test project');
+  assert.equal(restoredProject.mapStyle, 'natural');
+  assert.equal(await page.locator('#map-natural').getAttribute('aria-pressed'), 'true');
   assert.equal(restoredProject.bookmarks[0].durationS, 1);
   assert.equal(restoredProject.bookmarks[0].holdS, 0);
   assert.deepEqual(restoredProject.bookmarks[0].contentIds, selectedIds);
@@ -307,6 +336,41 @@ try {
   checks.push('world-sanaa-controls');
   await page.evaluate(() => window.globeEngine.renderer.whenSettled({ timeoutMs: 15000 }));
   await page.screenshot({ path: resolve(output, 'phone-tools.png') });
+  const fallback = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  try {
+    await fallback.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (['http:', 'https:'].includes(url.protocol) && url.origin !== origin) return route.abort();
+      if (url.pathname === '/cesium/Assets/Textures/NaturalEarthII/0/0/0.jpg' && route.request().method() === 'HEAD')
+        return route.fulfill({ status: 404, body: '' });
+      return route.continue();
+    });
+    const fp = await fallback.newPage();
+    await fp.goto(base, { waitUntil: 'networkidle' });
+    await fp.waitForFunction(() => window.globeEngine, null, { timeout: 30000 });
+    await fp.locator('#tools-toggle').click();
+    assert.equal(await fp.locator('#map-natural').isDisabled(), true);
+    assert.equal(await fp.locator('#map-political').getAttribute('aria-pressed'), 'true');
+    assert.match(await fp.locator('#map-style-message').textContent(), /غير متاحة/);
+    await fp.screenshot({ path: resolve(output, 'raster-missing-fallback.png') });
+    checks.push('missing-raster-political-fallback');
+  } finally { await fallback.close(); }
+  const tileFailure = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  try {
+    await tileFailure.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (['http:', 'https:'].includes(url.protocol) && url.origin !== origin) return route.abort();
+      if (url.pathname.includes('/NaturalEarthII/') && route.request().method() === 'GET') return route.fulfill({ status: 404, body: '' });
+      return route.continue();
+    });
+    const fp = await tileFailure.newPage(); await fp.goto(base, { waitUntil: 'networkidle' });
+    await fp.waitForFunction(() => window.globeEngine, null, { timeout: 30000 });
+    await fp.locator('#tools-toggle').click();
+    await fp.waitForFunction(() => document.getElementById('map-natural').disabled, null, { timeout: 30000 });
+    assert.equal(await fp.locator('#map-political').getAttribute('aria-pressed'), 'true');
+    assert.match(await fp.locator('#map-style-message').textContent(), /غير متاحة/);
+    checks.push('raster-tile-error-fallback');
+  } finally { await tileFailure.close(); }
   assert.deepEqual(external, [], 'off-origin requests were attempted');
   assert.deepEqual(errors, [], 'browser errors');
   assert.ok(requests.every((r) => r.status < 400));

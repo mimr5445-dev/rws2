@@ -53,3 +53,14 @@ test('arrow material shows direction and circular range uses bounded surface rad
   assert.equal(circle.label.show.getValue(), false);
   layer.render([], null, true); assert.equal(entities.size, 0);
 });
+
+test('content layer destroy releases its layout listener and owned entities', () => {
+  const entities = new Set(); let removed = false, requests = 0;
+  const viewer = { camera: { positionWC: Cartesian3.fromDegrees(0, 0, 1e7) }, entities: {
+    add(spec) { entities.add(spec); return spec; }, remove(spec) { entities.delete(spec); },
+  }, scene: { globe: { ellipsoid: Ellipsoid.WGS84 }, requestRender() { requests++; },
+    preRender: { addEventListener() { return () => { removed = true; }; } } } };
+  const layer = createContentLayer(viewer);
+  layer.render([{ kind: 'marker', title: 'A', color: '#ffffff', points: [{ lon: 0, lat: 0 }] }], null, true);
+  layer.destroy(); assert.equal(removed, true); assert.equal(entities.size, 0); assert.equal(requests, 2);
+});

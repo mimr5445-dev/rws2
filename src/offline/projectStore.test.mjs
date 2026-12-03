@@ -125,3 +125,14 @@ test('combined project validates new arrow and circle geometry and linked shot r
   assert.throws(() => store.replace({ ...next, items: [item, arrow, { ...circle, points: [circle.points[0], circle.points[0]] }] }));
   assert.deepEqual(store.get(), next);
 });
+
+
+test('project map style defaults for old files, round-trips and rejects invalid values atomically', () => {
+  const old = project(); delete old.mapStyle;
+  assert.equal(parseProject(JSON.stringify(old)).mapStyle, 'natural');
+  const store = createProjectStore(storage()); store.replace({ ...project(), mapStyle: 'political' });
+  assert.equal(parseProject(serializeProject(store.get())).mapStyle, 'political');
+  assert.throws(() => store.update({ mapStyle: null }));
+  assert.throws(() => store.update({ mapStyle: 'unknown' }));
+  assert.equal(store.get().mapStyle, 'political');
+});
