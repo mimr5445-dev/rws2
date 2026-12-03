@@ -1,3 +1,4 @@
+import { mountBookmarkPanel } from './offline/bookmarkPanel.js';
 import { Color, Cartesian3, Cartographic, Math as CesiumMath, Rectangle, ScreenSpaceEventHandler, ScreenSpaceEventType } from 'cesium';
 import { countryAt, countryPolygons, countryViewBounds } from './offline/countrySelection.js';
 import { createGlobeEngine, cesiumViewerOf } from './engine.js';
@@ -36,6 +37,7 @@ try {
 
   const { renderer } = engine;
   const camera = renderer.camera;
+  mountBookmarkPanel(camera);
   const viewer = cesiumViewerOf(renderer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
   viewer.scene.globe.baseColor = Color.fromCssColorString('#0a2030');
