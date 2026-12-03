@@ -39,7 +39,9 @@ try {
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
   viewer.scene.globe.baseColor = Color.fromCssColorString('#0a2030');
   viewer.scene.globe.showGroundAtmosphere = true;
-  viewer.scene.globe.enableLighting = true;
+  // This explanatory basemap must remain readable regardless of scene time.
+  // Solar lighting can put the initial camera on a nearly black night side.
+  viewer.scene.globe.enableLighting = false;
 
   const worldView = () => camera.flyTo(
     { lon: 0, lat: 17, height: 23_500_000 },
