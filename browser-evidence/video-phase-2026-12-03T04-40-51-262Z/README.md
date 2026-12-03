@@ -1,0 +1,5 @@
+# Final WebM browser evidence
+
+`result.json` has the exact checks, HTTP responses, browser version and off-origin/errors log. The test uses a fresh 390×844 headless Chromium/SwiftShader context on the packaged local server with routing cache disabled, service workers blocked and off-origin HTTP(S) aborted. `sequence.webm` is the actual downloaded silent test recording, with synthetic marker and shot. The runner decodes it and checks visible content and changed pixels across playback; cancellation yields no download. This is not physical-device/Vercel acceptance or full media conformance.
+
+The 04-39-15 earlier successful run includes an independently decoded still showing the selected empty content layer and visible credits. A time-zero `loadeddata` sample was black in the headless decoder; later played frames were visible. Earlier failed test runs were debugging artifacts; their failures included a no-op flight producing no video and sampling the decoder's time-zero black frame. The final test validates actual later frames and motion.

@@ -58,13 +58,14 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
       render();
     },
   });
+  const play = () => {
+    resetEdit();
+    const timing = readTiming();
+    beforePlay();
+    return sequence.play(bookmarks, timing);
+  };
   document.getElementById('play-bookmarks').addEventListener('click', async () => {
-    try {
-      resetEdit();
-      const timing = readTiming();
-      beforePlay();
-      await sequence.play(bookmarks, timing);
-    } catch (error) { say(error.message); }
+    try { await play(); } catch (error) { say(error.message); }
   });
   document.getElementById('stop-bookmarks').addEventListener('click', () => sequence.stop());
   document.getElementById('cancel-bookmark-edit').addEventListener('click', resetEdit);
@@ -206,5 +207,5 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
     if (reason !== 'replace') { bookmarks = project.bookmarks; return; }
     sequence.stop(); bookmarks = project.bookmarks; loadTiming(project.timing); resetEdit(); render();
   });
-  return { stop: () => sequence.stop() };
+  return { play, prepare() { beforePlay(); onShot(bookmarks[0]); }, clearPreview: onPlaybackEnd, stop: () => sequence.stop(), get playing() { return sequence.playing; } };
 }
