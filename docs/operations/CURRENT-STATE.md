@@ -7,7 +7,11 @@
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest follow-up — camera bookmarks
+## Latest follow-up — compact mobile tools
+
+User's phone screenshot showed overlapping panels. Tools now start collapsed behind one small toggle, open in a separate bottom grid row (not over the map), and close with X/Escape. Removed standing instructions and success diagnostics; attribution moved into tools. Viewer resizes with map area. Latest validation: **833 full-suite tests**, **18 focused offline tests**, build **163 modules**, all passed. Actual phone/Vercel acceptance remains pending. See [mobile tools session](sessions/RW-20261202-008-mobile-tools.md). Earlier counts below are historical.
+
+## Previous follow-up — camera bookmarks
 
 Named local camera bookmarks are implemented (20 maximum), with restore flight, deletion, additive validated JSON import and backup export. Persistence is browser/origin-specific with explicit memory-only warning on failure; these are camera poses, not scene/video exports. Latest checks: **831 full-suite tests**, **16 focused offline tests**, **162 production-build modules**, all passed. Vercel/browser acceptance remains pending. See [camera bookmarks session](sessions/RW-20261202-007-camera-bookmarks.md). The country-selection test counts below describe the prior iteration.
 
