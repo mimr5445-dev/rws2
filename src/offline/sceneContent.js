@@ -2,6 +2,8 @@ import { geodesicInverse } from '../geo/geodesic.js';
 export const CONTENT_KEY = 'rws2.scene-content.v1';
 export const MAX_ITEMS = 100;
 export const MAX_CONTENT_BYTES = 128000;
+export const MIN_CIRCLE_RADIUS_M = 100;
+export const MAX_CIRCLE_RADIUS_M = 1_000_000;
 
 export function scenePoint(point) {
   if (!Number.isFinite(point?.lon) || !Number.isFinite(point?.lat) || Math.abs(point.lon) > 180 || Math.abs(point.lat) > 90)
@@ -10,14 +12,19 @@ export function scenePoint(point) {
 }
 
 export function contentItem(item) {
-  if (!item || !['marker', 'route', 'measurement'].includes(item.kind) ||
+  if (!item || !['marker', 'route', 'measurement', 'arrow', 'circle'].includes(item.kind) ||
       typeof item.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(item.id) ||
       typeof item.title !== 'string' || !item.title.trim() || item.title.trim().length > 80 ||
       typeof item.color !== 'string' || !/^#[a-fA-F0-9]{6}$/.test(item.color) ||
       !Array.isArray(item.points) || item.points.length !== (item.kind === 'marker' ? 1 : 2))
     throw new Error('عنصر مشهد غير صالح.');
   const result = { id: item.id, kind: item.kind, title: item.title.trim(), color: item.color, points: item.points.map(scenePoint) };
-  if (item.kind !== 'marker') surfaceDistance(...result.points);
+  if (item.kind !== 'marker') {
+    const distance = surfaceDistance(...result.points);
+    if (item.kind === 'arrow' && distance < 1) throw new Error('اختر نقطتين مختلفتين للسهم.');
+    if (item.kind === 'circle' && (distance < MIN_CIRCLE_RADIUS_M || distance > MAX_CIRCLE_RADIUS_M))
+      throw new Error('نصف قطر النطاق من 100 متر إلى 1000 كم.');
+  }
   return result;
 }
 
@@ -55,7 +62,7 @@ export function createContentDraft() {
     get mode() { return mode; },
     get start() { return start; },
     setMode(value) {
-      if (!['select', 'marker', 'route', 'measurement'].includes(value)) throw new Error('أداة غير صالحة.');
+      if (!['select', 'marker', 'route', 'measurement', 'arrow', 'circle'].includes(value)) throw new Error('أداة غير صالحة.');
       mode = value; start = null;
     },
     click(point, { id, title, color }) {

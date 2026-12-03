@@ -1,0 +1,88 @@
+{
+  "format": "rws2-project",
+  "version": 1,
+  "name": "Local test project",
+  "bookmarks": [
+    {
+      "name": "Yemen shot",
+      "lon": 47.87147871478717,
+      "lat": 15.802908862657029,
+      "height": 1612359.7649692213,
+      "heading": 6.283185307179586,
+      "pitch": -1.5707963267948966,
+      "roll": 0,
+      "durationS": 1,
+      "holdS": 0,
+      "contentIds": [
+        "7826707c-ac86-47eb-a2c5-2134dce4c8be",
+        "7f8c1877-6cd8-4061-9ae8-a152750ede1e"
+      ]
+    },
+    {
+      "name": "World duplicate",
+      "lon": 0,
+      "lat": 17.00000000000001,
+      "height": 23500000,
+      "heading": 6.283185307179586,
+      "pitch": -1.5707963267948966,
+      "roll": 0,
+      "durationS": 1,
+      "holdS": 0,
+      "contentIds": [
+        "7826707c-ac86-47eb-a2c5-2134dce4c8be",
+        "7f8c1877-6cd8-4061-9ae8-a152750ede1e"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "e33cd00d-d7b7-496e-a371-0619379307c0",
+      "kind": "marker",
+      "title": "Local test marker",
+      "color": "#ffe39a",
+      "points": [
+        {
+          "lon": 47.87147863237954,
+          "lat": 15.805765774827396
+        }
+      ]
+    },
+    {
+      "id": "7826707c-ac86-47eb-a2c5-2134dce4c8be",
+      "kind": "circle",
+      "title": "Local test range",
+      "color": "#00ddff",
+      "points": [
+        {
+          "lon": 46.98766813965455,
+          "lat": 14.94471047782876
+        },
+        {
+          "lon": 48.22486361175349,
+          "lat": 14.946543144820575
+        }
+      ]
+    },
+    {
+      "id": "7f8c1877-6cd8-4061-9ae8-a152750ede1e",
+      "kind": "arrow",
+      "title": "Local test arrow",
+      "color": "#ff5555",
+      "points": [
+        {
+          "lon": 45.35922741108806,
+          "lat": 17.171162856781084
+        },
+        {
+          "lon": 49.84255796126679,
+          "lat": 17.17486453073099
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "durationS": 2,
+    "holdS": 2
+  },
+  "contentVisible": true
+}

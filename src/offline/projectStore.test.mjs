@@ -115,3 +115,13 @@ test('shot content subsets round-trip; legacy shots use all content; invalid ref
   assert.deepEqual(store.get().bookmarks[1].contentIds, []);
   assert.equal(store.get().bookmarks[2].contentIds, undefined);
 });
+
+test('combined project validates new arrow and circle geometry and linked shot references', () => {
+  const arrow = { ...item, id: 'arrow', kind: 'arrow', points: [{ lon: 44, lat: 15 }, { lon: 45, lat: 15 }] };
+  const circle = { ...item, id: 'circle', kind: 'circle', points: [{ lon: 44, lat: 15 }, { lon: 45, lat: 15 }] };
+  const next = { ...project(), items: [item, arrow, circle], bookmarks: [{ ...shot, contentIds: ['arrow', 'circle'] }] };
+  const store = createProjectStore(storage()); store.replace(next);
+  assert.deepEqual(parseProject(serializeProject(store.get())), next);
+  assert.throws(() => store.replace({ ...next, items: [item, arrow, { ...circle, points: [circle.points[0], circle.points[0]] }] }));
+  assert.deepEqual(store.get(), next);
+});

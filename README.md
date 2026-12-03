@@ -169,3 +169,6 @@ Tools → Project exports/imports a versioned JSON snapshot of project name, ord
 
 
 Shot controls include copying a shot, optionally updating its pose from the current camera, and previewing its selected shared items. PNG export during preview captures the current frame and retains the preview until it is ended or interrupted. See [shot workflow and limits](docs/operations/sessions/RW-20261202-016-shot-workflow-phase.md).
+
+
+Scene elements include directional two-point arrows and illustrative circles defined by center and edge. Circle radius is WGS84 surface distance (100 m–1000 km); the displayed shape is approximate, not terrain or actual coverage. Existing projects load in the new version, but older builds reject files containing the new element kinds. See [scene symbols and limits](docs/operations/sessions/RW-20261202-017-scene-symbols-phase.md).

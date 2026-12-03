@@ -53,7 +53,7 @@ class Element {
   focus() {}
   click() { return this.events.click?.(); }
 }
-async function fixture(run, blocked = false) {
+async function fixture(run, blocked = false, projectStore) {
   const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   const elements = new Map(); let stored = null, stops = 0, drawn = [];
@@ -65,7 +65,7 @@ async function fixture(run, blocked = false) {
     setItem(_, text) { if (blocked) throw new Error('blocked'); stored = text; },
   } });
   try {
-    const panel = mountContentPanel({ render(items, start, visible) { drawn = { items: JSON.parse(JSON.stringify(items)), start, visible }; } }, () => stops++);
+    const panel = mountContentPanel({ render(items, start, visible) { drawn = { items: JSON.parse(JSON.stringify(items)), start, visible }; } }, () => stops++, projectStore);
     await run({ panel, get, stored: () => stored, drawn: () => drawn, stops: () => stops });
   } finally {
     if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete globalThis.document;
@@ -128,4 +128,52 @@ test('blocked storage keeps content usable and warns to export', async () => {
     assert.equal(drawn().items.length, 1);
     assert.match(get('content-message').textContent, /تعذّر الحفظ الدائم/);
   }, true);
+});
+
+test('directional arrows and circular areas validate, round-trip, and remain two-click drafts', () => {
+  const arrow = { ...marker, id: 'arrow', kind: 'arrow', points: [{ lon: 179, lat: 0 }, { lon: -179, lat: 0 }] };
+  const circle = { ...marker, id: 'circle', kind: 'circle', points: [{ lon: 44, lat: 15 }, { lon: 45, lat: 15 }] };
+  assert.deepEqual(parseContent(serializeContent([arrow, circle])), [arrow, circle]);
+  assert.throws(() => contentItem({ ...arrow, points: [arrow.points[0], arrow.points[0]] }), /مختلفتين/);
+  assert.throws(() => contentItem({ ...circle, points: [circle.points[0], circle.points[0]] }), /100 متر/);
+  assert.throws(() => contentItem({ ...circle, points: [{ lon: 0, lat: 0 }, { lon: 11, lat: 0 }] }), /1000 كم/);
+  const draft = createContentDraft();
+  for (const item of [arrow, circle]) {
+    draft.setMode(item.kind);
+    assert.equal(draft.click(item.points[0], item), null);
+    assert.deepEqual(draft.click(item.points[1], item), item);
+    assert.equal(draft.mode, 'select');
+  }
+});
+
+test('invalid circle edge leaves its center draft for correction', () => {
+  const draft = createContentDraft(), meta = { id: 'x', title: 'نطاق', color: '#ffffff' };
+  draft.setMode('circle'); draft.click({ lon: 0, lat: 0 }, meta);
+  assert.throws(() => draft.click({ lon: 0, lat: 0 }, meta));
+  assert.deepEqual(draft.start, { lon: 0, lat: 0 });
+  assert.equal(draft.click({ lon: 1, lat: 0 }, meta).kind, 'circle');
+});
+
+test('new tools create and persist valid two-point items in the panel', async () => {
+  await fixture(async ({ panel, get, stored, drawn }) => {
+    get('add-arrow').click(); panel.handleClick({ lon: 44, lat: 15 }); panel.handleClick({ lon: 45, lat: 15 });
+    get('add-circle').click(); panel.handleClick({ lon: 44, lat: 15 }); panel.handleClick({ lon: 45, lat: 15 });
+    assert.deepEqual(parseContent(stored()).map(i => i.kind), ['arrow', 'circle']);
+    assert.equal(drawn().items.length, 2);
+    assert.match(get('content-list').children[1].children[0].textContent, /نصف القطر/);
+  });
+});
+
+
+test('pending content import is ignored after a project replacement', async () => {
+  const { createProjectStore, emptyProject } = await import('./projectStore.js');
+  const store = createProjectStore({ getItem: () => null, setItem() {} }); let release;
+  await fixture(async ({ get }) => {
+    const upload = get('content-file');
+    upload.files = [{ size: 100, text: () => new Promise(resolve => { release = resolve; }) }];
+    const pending = upload.events.change();
+    store.replace({ ...emptyProject(), name: 'replacement' });
+    release(serializeContent([marker])); await pending;
+    assert.equal(store.get().name, 'replacement'); assert.deepEqual(store.get().items, []);
+  }, false, store);
 });
