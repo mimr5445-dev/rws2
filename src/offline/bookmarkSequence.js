@@ -34,14 +34,15 @@ export function createBookmarkSequence(camera, { onState = () => {}, setTimer = 
         onState({ playing: true, index, count: shots.length, name: shot.name });
         if (run.stopped) break;
         const { destination, options } = bookmarkFlight(shot);
-        run.flight = camera.flyTo(destination, { ...options, durationS });
+        run.flight = camera.flyTo(destination, { ...options, durationS: shot.durationS ?? durationS });
         // Only the owned flight is ever cancelled, not a subsequent user flight.
         const result = await run.flight.done;
         run.flight = null;
         if (run.stopped) break;
         if (result !== 'complete') { reason = 'cancelled'; break; }
-        if (holdS > 0) await new Promise((resolve) => {
-          const timer = setTimer(() => { run.releaseHold = null; resolve(); }, holdS * 1000);
+        const shotHoldS = shot.holdS ?? holdS;
+        if (shotHoldS > 0) await new Promise((resolve) => {
+          const timer = setTimer(() => { run.releaseHold = null; resolve(); }, shotHoldS * 1000);
           run.releaseHold = () => { clearTimer(timer); run.releaseHold = null; resolve(); };
         });
       }

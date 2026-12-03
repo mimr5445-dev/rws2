@@ -15,6 +15,13 @@ export function cameraBookmark(name, pose) {
   if (Math.abs(result.lon) > 180 || Math.abs(result.lat) > 90 || result.height < 0 || result.height > 1e9 ||
       ['heading', 'pitch', 'roll'].some((key) => Math.abs(result[key]) > Math.PI * 2))
     throw new Error('موضع الكاميرا خارج النطاق المدعوم.');
+  for (const [key, minimum] of [['durationS', 0.5], ['holdS', 0]]) {
+    if (pose[key] !== undefined) {
+      if (typeof pose[key] !== 'number' || !Number.isFinite(pose[key]) || pose[key] < minimum || pose[key] > 30)
+        throw new Error('توقيت اللقطة خارج النطاق المدعوم.');
+      result[key] = pose[key];
+    }
+  }
   return result;
 }
 
@@ -38,6 +45,6 @@ export function bookmarkFlight(bookmark) {
   const b = cameraBookmark(bookmark?.name, bookmark);
   return {
     destination: { lon: b.lon, lat: b.lat, height: b.height },
-    options: { durationS: 1.5, orientation: { heading: b.heading, pitch: b.pitch, roll: b.roll } },
+    options: { durationS: b.durationS ?? 1.5, orientation: { heading: b.heading, pitch: b.pitch, roll: b.roll } },
   };
 }

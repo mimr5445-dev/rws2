@@ -1,7 +1,7 @@
 import { createBookmarkSequence, sequenceTiming } from './bookmarkSequence.js';
 import { BOOKMARK_KEY, MAX_BOOKMARKS, MAX_BOOKMARK_BYTES, cameraBookmark, parseBookmarks, serializeBookmarks, bookmarkFlight } from './cameraBookmarks.js';
 
-export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
+export function mountBookmarkPanel(camera, { beforePlay = () => {}, projectStore } = {}) {
   const list = document.getElementById('bookmark-list');
   const message = document.getElementById('bookmark-message');
   const name = document.getElementById('bookmark-name');
@@ -14,22 +14,40 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
     document.getElementById('save-bookmark').textContent = 'حفظ الزاوية';
     document.getElementById('cancel-bookmark-edit').hidden = true;
     document.getElementById('save-bookmark').disabled = bookmarks.length >= MAX_BOOKMARKS;
+    document.getElementById('shot-timing').hidden = true;
   };
   const say = (text) => { message.textContent = text; };
   try {
-    const stored = localStorage.getItem(BOOKMARK_KEY);
-    if (stored) bookmarks = parseBookmarks(stored);
+    if (projectStore) bookmarks = projectStore.get().bookmarks;
+    else {
+      const stored = localStorage.getItem(BOOKMARK_KEY);
+      if (stored) bookmarks = parseBookmarks(stored);
+    }
   } catch {
     say('تعذّر تحميل الحفظ المحلي. لن تُستبدل البيانات إلا عند الحفظ أو الاستيراد.');
   }
   const persist = () => {
     try {
-      localStorage.setItem(BOOKMARK_KEY, serializeBookmarks(bookmarks));
+      if (projectStore) {
+        if (!projectStore.update({ bookmarks })) throw new Error('storage');
+      } else localStorage.setItem(BOOKMARK_KEY, serializeBookmarks(bookmarks));
       say('تم الحفظ في هذا المتصفح. صدّر نسخة للاحتفاظ بها.');
     } catch {
       say('تعذّر الحفظ الدائم؛ اللقطات في الذاكرة فقط. صدّر نسخة قبل إغلاق الصفحة.');
     }
   };
+  const readTiming = () => sequenceTiming(Number(document.getElementById('sequence-duration').value), Number(document.getElementById('sequence-hold').value));
+  const loadTiming = (timing) => {
+    document.getElementById('sequence-duration').value = String(timing.durationS);
+    document.getElementById('sequence-hold').value = String(timing.holdS);
+  };
+  if (projectStore) loadTiming(projectStore.get().timing);
+  for (const id of ['sequence-duration', 'sequence-hold']) document.getElementById(id).addEventListener('change', () => {
+    try {
+      const timing = readTiming();
+      if (projectStore && !projectStore.update({ timing })) throw new Error('تعذّر حفظ التوقيت؛ صدّر المشروع قبل المغادرة.');
+    } catch (error) { say(error.message); }
+  });
   const sequence = createBookmarkSequence(camera, {
     onState(state) {
       say(state.playing ? `تشغيل ${state.index + 1}/${state.count}: ${state.name}` :
@@ -40,7 +58,7 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
   document.getElementById('play-bookmarks').addEventListener('click', async () => {
     try {
       resetEdit();
-      const timing = sequenceTiming(Number(document.getElementById('sequence-duration').value), Number(document.getElementById('sequence-hold').value));
+      const timing = readTiming();
       beforePlay();
       await sequence.play(bookmarks, timing);
     } catch (error) { say(error.message); }
@@ -78,12 +96,16 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
       });
       const rename = document.createElement('button');
       rename.type = 'button';
-      rename.textContent = 'تسمية';
+      rename.textContent = 'تعديل';
       rename.setAttribute('aria-label', `تعديل اسم: ${bookmark.name}`);
       rename.addEventListener('click', () => {
         editingIndex = index;
         name.value = bookmark.name;
-        document.getElementById('save-bookmark').textContent = 'تحديث الاسم';
+        const defaultTiming = projectStore?.get().timing ?? { durationS: 2, holdS: 2 };
+        document.getElementById('shot-duration').value = String(bookmark.durationS ?? defaultTiming.durationS);
+        document.getElementById('shot-hold').value = String(bookmark.holdS ?? defaultTiming.holdS);
+        document.getElementById('shot-timing').hidden = false;
+        document.getElementById('save-bookmark').textContent = 'تحديث اللقطة';
         document.getElementById('save-bookmark').disabled = false;
         document.getElementById('cancel-bookmark-edit').hidden = false;
         name.focus();
@@ -109,7 +131,7 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
       list.append(row);
     }
     document.getElementById('save-bookmark').disabled = sequence.playing || (editingIndex === null && bookmarks.length >= MAX_BOOKMARKS);
-    for (const id of ['import-bookmarks', 'bookmark-name', 'sequence-duration', 'sequence-hold', 'cancel-bookmark-edit'])
+    for (const id of ['import-bookmarks', 'bookmark-name', 'sequence-duration', 'sequence-hold', 'cancel-bookmark-edit', 'shot-duration', 'shot-hold'])
       document.getElementById(id).disabled = sequence.playing;
     document.getElementById('play-bookmarks').disabled = sequence.playing || !bookmarks.length;
     document.getElementById('stop-bookmarks').disabled = !sequence.playing;
@@ -117,10 +139,13 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
   document.getElementById('save-bookmark').addEventListener('click', () => {
     try {
       if (sequence.playing) return;
-      if (editingIndex !== null) bookmarks[editingIndex] = cameraBookmark(name.value, bookmarks[editingIndex]);
+      if (editingIndex !== null) {
+        const timing = sequenceTiming(Number(document.getElementById('shot-duration').value), Number(document.getElementById('shot-hold').value));
+        bookmarks[editingIndex] = cameraBookmark(name.value, { ...bookmarks[editingIndex], ...timing });
+      }
       else {
         if (bookmarks.length >= MAX_BOOKMARKS) throw new Error('الحد الأقصى 20 لقطة.');
-        bookmarks.push(cameraBookmark(name.value, camera.pose()));
+        bookmarks.push(cameraBookmark(name.value, { ...camera.pose(), ...(projectStore ? readTiming() : {}) }));
       }
       resetEdit();
       persist();
@@ -156,5 +181,9 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {} } = {}) {
     } catch (error) { say(error.message); }
   });
   render();
+  projectStore?.subscribe((project, reason) => {
+    if (reason !== 'replace') return;
+    sequence.stop(); bookmarks = project.bookmarks; loadTiming(project.timing); resetEdit(); render();
+  });
   return { stop: () => sequence.stop() };
 }

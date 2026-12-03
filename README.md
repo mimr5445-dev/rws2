@@ -162,3 +162,7 @@ non-source data included (about 298 KB).
 `npm run package:local` builds an ignored `artifacts/rws2-local.tar.gz` containing the static site, a Node-only local server, startup guide and notices. With Node and a WebGL2 browser already installed, runtime needs no npm install. See [Arabic local startup guide](docs/operations/LOCAL-RUN-AR.md). This is not a phone PWA. PNG export is available inside the collapsed tools panel; it includes data attribution and excludes HTML controls.
 
 A bounded packaged-browser/off-origin-blocking run now passes; see [exact evidence and limits](browser-evidence/LOCAL-PACKAGE-VALIDATION-AR.md). This does not establish all-device offline behavior or finish data redistribution review.
+
+## Unified local projects
+
+Tools → Project exports/imports a versioned JSON snapshot of project name, ordered camera bookmarks with per-shot transition/hold times, default timing and shared authored content/visibility. Import/new require confirmation and allow one session-only undo. Older part files remain supported; pre-project localStorage keys are migrated in memory without deletion, then later edits use one canonical project key. This is not per-shot content tracks, a complete Studio document or video encoding. See [phase limits and evidence](docs/operations/sessions/RW-20261202-012-unified-project-phase.md).

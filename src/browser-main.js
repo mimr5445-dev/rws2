@@ -1,3 +1,5 @@
+import { createProjectStore } from './offline/projectStore.js';
+import { mountProjectPanel } from './offline/projectPanel.js';
 import { mountStillExport } from './offline/stillExport.js';
 import { createContentLayer } from './offline/contentLayer.js';
 import { mountContentPanel } from './offline/contentPanel.js';
@@ -43,8 +45,11 @@ try {
 
   const { renderer } = engine;
   const camera = renderer.camera;
+  const projectStore = createProjectStore({
+    getItem: (key) => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
+  });
   let content;
-  const playback = mountBookmarkPanel(camera, { beforePlay: () => content?.cancel() });
+  const playback = mountBookmarkPanel(camera, { beforePlay: () => content?.cancel(), projectStore });
   const viewer = cesiumViewerOf(renderer);
   toolsPanel.observeScene(viewer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
@@ -58,7 +63,7 @@ try {
   // Solar lighting can put the initial camera on a nearly black night side.
   viewer.scene.globe.enableLighting = false;
 
-  content = mountContentPanel(createContentLayer(viewer), () => playback.stop());
+  content = mountContentPanel(createContentLayer(viewer), () => playback.stop(), projectStore);
   mountStillExport(renderer, viewer, manifest.credits, () => { playback.stop(); content.cancel(); });
   const selectionName = document.getElementById('country-name');
   const focusButton = document.getElementById('focus-country');
@@ -114,6 +119,7 @@ try {
       duration: 1.4,
     });
   });
+  mountProjectPanel(projectStore, () => { playback.stop(); content.cancel(); camera.cancelFlight(); clearSelection(); });
   mountCountrySearch(earth.countries, selectCountry);
   document.getElementById('clear-country').addEventListener('click', clearSelection);
   window.addEventListener('pagehide', (event) => {

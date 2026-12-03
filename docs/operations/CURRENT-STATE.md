@@ -2,12 +2,16 @@
 
 **Repository:** `mimr5445-dev/rws2`
 **Branch:** `arena/5f304afc-rws2` (active; remain here)
-**HEAD:** use `git rev-parse HEAD`; phases A/B merged, Phase C local-output work tracked in this branch
+**HEAD:** use `git rev-parse HEAD`; phases A–C merged, unified-project phase tracked in this branch
 **Merged governance PR:** #2, merge commit `69425443b39f21eeacd661b85469802fa3d05738`.
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest delivery — Phase C: PNG and packaged local runtime
+## Latest delivery — Phase D: unified project and timing
+
+A single validated `rws2-project` file/storage key now combines project name, ordered camera poses with independent shot timing, shared authored content, default timing and content visibility. Legacy part files/keys remain supported/preserved. Import/new require inline confirmation, with session-only undo; invalid or stale file reads do not mutate the current project. **864 full tests**, **49 focused tests**, build/package **171 modules** passed. Packaged headless browser with off-origin HTTP(S) blocked passed actual combined export/import/undo and timed playback, with 32 local responses and no observed external attempts/errors. See [phase record](sessions/RW-20261202-012-unified-project-phase.md) and [browser run](../../browser-evidence/project-phase-2026-12-03T04-07-22-655Z/README.md). This supersedes earlier statements that timing is session-only or files must be separate; old part export controls remain available. Not per-shot content tracks, FOV or video. User phone/Vercel verification and data redistribution review remain open.
+
+## Previous delivery — Phase C: PNG and packaged local runtime
 
 PNG export and a standalone local Node runtime bundle are implemented. **856 full tests / 41 focused offline tests passed**, build/package passed (**169 modules**). A fresh headless Chromium 158 context successfully cold-started the packaged site with all off-origin HTTP(S) requests blocked, routing disabling cache and service workers blocked: **32 local responses, zero off-origin attempts, zero page/console errors**. Globe/drawer/Yemen focus/marker/PNG/zoom/drag/reload/WORLD/SANAA passed. See [browser evidence](../../browser-evidence/LOCAL-PACKAGE-VALIDATION-AR.md), [phase record](sessions/RW-20261202-011-local-output-phase.md), [local startup](LOCAL-RUN-AR.md). This supersedes earlier unavailable-browser notes, not a physical offline phone test. Vercel deployment/user phone acceptance and data redistribution review remain open. No PWA or video export.
 

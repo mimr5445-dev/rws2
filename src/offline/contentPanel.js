@@ -1,17 +1,21 @@
 import { CONTENT_KEY, MAX_ITEMS, MAX_CONTENT_BYTES, contentItem, createContentDraft, parseContent, serializeContent, surfaceDistance } from './sceneContent.js';
 
-export function mountContentPanel(layer, stopPlayback) {
+export function mountContentPanel(layer, stopPlayback, projectStore) {
   const get = (id) => document.getElementById(id);
   const message = get('content-message'), title = get('content-title'), color = get('content-color');
   const draft = createContentDraft();
   let items = [], editing = null, visible = true;
   const say = (text) => { message.textContent = text; };
   try {
-    const stored = localStorage.getItem(CONTENT_KEY);
-    if (stored) items = parseContent(stored);
+    if (projectStore) { const project = projectStore.get(); items = project.items; visible = project.contentVisible; }
+    else { const stored = localStorage.getItem(CONTENT_KEY); if (stored) items = parseContent(stored); }
   } catch { say('تعذّر تحميل العناصر المحلية. يمكنك استيراد نسخة احتياطية.'); }
   const persist = () => {
-    try { localStorage.setItem(CONTENT_KEY, serializeContent(items)); say('حُفظت العناصر محليًا.'); }
+    try {
+      if (projectStore) { if (!projectStore.update({ items, contentVisible: visible })) throw new Error('storage'); }
+      else localStorage.setItem(CONTENT_KEY, serializeContent(items));
+      say('حُفظت العناصر محليًا.');
+    }
     catch { say('تعذّر الحفظ الدائم؛ صدّر العناصر قبل إغلاق الصفحة.'); }
   };
   const render = () => {
@@ -41,6 +45,7 @@ export function mountContentPanel(layer, stopPlayback) {
       });
       row.append(label, edit, remove); list.append(row);
     }
+    get('toggle-content').setAttribute('aria-pressed', String(visible));
     for (const kind of ['marker', 'route', 'measurement'])
       get(`add-${kind}`).setAttribute('aria-pressed', String(draft.mode === kind));
   };
@@ -65,7 +70,7 @@ export function mountContentPanel(layer, stopPlayback) {
   get('toggle-content').addEventListener('click', () => {
     visible = !visible;
     get('toggle-content').setAttribute('aria-pressed', String(visible));
-    draft.setMode('select'); render();
+    draft.setMode('select'); persist(); render();
   });
   get('export-content').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([serializeContent(items)], { type: 'application/json' }));
@@ -89,6 +94,12 @@ export function mountContentPanel(layer, stopPlayback) {
     } catch (error) { say(error.message); }
   });
   render();
+  projectStore?.subscribe((project, reason) => {
+    if (reason !== 'replace') return;
+    draft.setMode('select'); editing = null; get('update-content').hidden = true;
+    items = project.items; visible = project.contentVisible;
+    title.value = ''; color.value = '#ffe39a'; say(''); render();
+  });
   return {
     cancel() { draft.setMode('select'); render(); },
     handleClick(point) {

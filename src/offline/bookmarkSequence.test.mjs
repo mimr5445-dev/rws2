@@ -95,3 +95,15 @@ test('invalid timing/empty shots fail without starting a flight; failures releas
   await assert.rejects(failed.play([shot('a')]), /renderer/);
   assert.equal(failed.playing, false);
 });
+
+test('per-shot timings override defaults including zero hold, without losing legacy fallback', async () => {
+  const { sequence, flights, timers, tick } = fixture();
+  const done = sequence.play([{ ...shot('a'), durationS: 4, holdS: 0 }, shot('legacy')], { durationS: 2, holdS: 1 });
+  assert.equal(flights[0].options.durationS, 4);
+  flights[0].finish(); await flush();
+  assert.equal(flights.length, 2); assert.equal(timers.size, 0);
+  assert.equal(flights[1].options.durationS, 2);
+  flights[1].finish(); await flush();
+  assert.equal([...timers.values()][0].ms, 1000);
+  tick(); assert.equal(await done, 'complete');
+});
