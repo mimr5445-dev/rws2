@@ -93,6 +93,7 @@ test('smoke harness points only to local pack assets and no remote map source', 
   ]);
   assert.match(main, /\/data-packs\/earth-starter/);
   assert.match(main, /kind: 'canvas'/);
+  assert.match(main, /globe\.enableLighting = false/, 'starter geography stays readable on the night side');
   assert.doesNotMatch(main, /https?:\/\//i);
   assert.doesNotMatch(html, /https?:\/\//i);
   assert.equal(JSON.parse(manifestText).networkRequired, false);
