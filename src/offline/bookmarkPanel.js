@@ -1,3 +1,4 @@
+import { duplicateShot, updateShot } from './shotEditing.js';
 import { serializeProject } from './projectStore.js';
 import { createBookmarkSequence, sequenceTiming } from './bookmarkSequence.js';
 import { BOOKMARK_KEY, MAX_BOOKMARKS, MAX_BOOKMARK_BYTES, cameraBookmark, parseBookmarks, serializeBookmarks, bookmarkFlight } from './cameraBookmarks.js';
@@ -9,9 +10,17 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
   const upload = document.getElementById('bookmark-file');
   let bookmarks = [];
   let editingIndex = null;
+  let uploadGeneration = 0;
   let activeShots = [];
+  let previewActive = false, previewFlight = null;
   const interruptListeners = new Set();
-  const stop = () => { for (const listener of interruptListeners) listener(); sequence.stop(); };
+  const stop = ({ keepPreview = false } = {}) => {
+    for (const listener of interruptListeners) listener();
+    sequence.stop();
+    const flight = previewFlight; previewFlight = null; flight?.cancel();
+    if (previewActive && !keepPreview) { previewActive = false; onPlaybackEnd(); }
+    document.getElementById('finish-shot-preview').hidden = !previewActive;
+  };
   const resetEdit = () => {
     editingIndex = null;
     name.value = '';
@@ -20,6 +29,8 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
     document.getElementById('save-bookmark').disabled = bookmarks.length >= MAX_BOOKMARKS;
     document.getElementById('shot-timing').hidden = true;
     document.getElementById('shot-content').hidden = true;
+    document.getElementById('shot-pose-label').hidden = true;
+    document.getElementById('shot-update-pose').checked = false;
   };
   const say = (text) => { message.textContent = text; };
   try {
@@ -40,6 +51,11 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
     } catch {
       say('تعذّر الحفظ الدائم؛ اللقطات في الذاكرة فقط. صدّر نسخة قبل إغلاق الصفحة.');
     }
+  };
+  const commitBookmarks = (next) => {
+    if (projectStore) serializeProject({ ...projectStore.get(), bookmarks: next });
+    else serializeBookmarks(next);
+    bookmarks = next; persist();
   };
   const readTiming = () => sequenceTiming(Number(document.getElementById('sequence-duration').value), Number(document.getElementById('sequence-hold').value));
   const loadTiming = (timing) => {
@@ -74,7 +90,8 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
   document.getElementById('play-bookmarks').addEventListener('click', async () => {
     try { await play(); } catch (error) { say(error.message); }
   });
-  document.getElementById('stop-bookmarks').addEventListener('click', stop);
+  document.getElementById('stop-bookmarks').addEventListener('click', () => stop());
+  document.getElementById('finish-shot-preview').addEventListener('click', () => stop());
   document.getElementById('cancel-bookmark-edit').addEventListener('click', resetEdit);
   document.addEventListener?.('visibilitychange', () => { if (document.hidden) stop(); });
   const render = () => {
@@ -87,6 +104,7 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
       go.setAttribute('aria-label', `الانتقال إلى اللقطة: ${bookmark.name}`);
       go.addEventListener('click', () => {
         try {
+          stop();
           const { destination, options } = bookmarkFlight(bookmark);
           const flight = camera.flyTo(destination, options);
           say(`جارٍ الانتقال إلى: ${bookmark.name}`);
@@ -101,8 +119,8 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
       remove.addEventListener('click', () => {
         if (sequence.playing) return;
         resetEdit();
-        bookmarks.splice(index, 1);
-        persist();
+        try { stop(); commitBookmarks(bookmarks.filter((_, i) => i !== index)); }
+        catch (error) { say(error.message); return; }
         render();
       });
       const rename = document.createElement('button');
@@ -125,6 +143,8 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
         }
         document.getElementById('shot-content-custom').checked = bookmark.contentIds !== undefined;
         document.getElementById('shot-content').hidden = !projectStore;
+        document.getElementById('shot-pose-label').hidden = false;
+        document.getElementById('shot-update-pose').checked = false;
         document.getElementById('shot-timing').hidden = false;
         document.getElementById('save-bookmark').textContent = 'تحديث اللقطة';
         document.getElementById('save-bookmark').disabled = false;
@@ -140,19 +160,42 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
       const move = (offset) => {
         const next = index + offset;
         if (next < 0 || next >= bookmarks.length || sequence.playing) return;
-        [bookmarks[index], bookmarks[next]] = [bookmarks[next], bookmarks[index]];
-        resetEdit(); persist(); render();
+        const reordered = [...bookmarks];
+        [reordered[index], reordered[next]] = [reordered[next], reordered[index]];
+        try { stop(); commitBookmarks(reordered); resetEdit(); render(); } catch (error) { say(error.message); }
       };
       up.addEventListener('click', () => move(-1));
       down.addEventListener('click', () => move(1));
-      for (const button of [go, remove, rename, up, down]) button.disabled = sequence.playing;
+      const preview = document.createElement('button');
+      preview.type = 'button'; preview.textContent = 'معاينة';
+      preview.setAttribute('aria-label', `معاينة اللقطة: ${bookmark.name}`);
+      preview.addEventListener('click', () => {
+        try {
+          stop(); beforePlay(); previewActive = true; onShot(bookmark);
+          document.getElementById('finish-shot-preview').hidden = false;
+          const { destination, options } = bookmarkFlight(bookmark);
+          const flight = camera.flyTo(destination, options); previewFlight = flight;
+          flight?.done?.then(result => { if (previewFlight === flight) { previewFlight = null; if (result !== 'complete') { stop(); say('توقفت المعاينة.'); } } })
+            .catch(() => { if (previewFlight === flight) { stop(); say('تعذّرت المعاينة.'); } });
+          say(`معاينة: ${bookmark.name}`);
+        } catch (error) { stop(); say(error.message); }
+      });
+      const duplicate = document.createElement('button');
+      duplicate.type = 'button'; duplicate.textContent = 'نسخ';
+      duplicate.setAttribute('aria-label', `نسخ اللقطة: ${bookmark.name}`);
+      duplicate.addEventListener('click', () => {
+        try { const next = duplicateShot(bookmarks, index); stop(); commitBookmarks(next); resetEdit(); render(); }
+        catch (error) { say(error.message); }
+      });
+      for (const button of [go, remove, rename, preview, duplicate, up, down]) button.disabled = sequence.playing;
+      duplicate.disabled ||= bookmarks.length >= MAX_BOOKMARKS;
       up.disabled ||= index === 0;
       down.disabled ||= index === bookmarks.length - 1;
-      row.append(go, remove, rename, up, down);
+      row.append(go, preview, rename, duplicate, remove, up, down);
       list.append(row);
     }
     document.getElementById('save-bookmark').disabled = sequence.playing || (editingIndex === null && bookmarks.length >= MAX_BOOKMARKS);
-    for (const id of ['import-bookmarks', 'bookmark-name', 'sequence-duration', 'sequence-hold', 'cancel-bookmark-edit', 'shot-duration', 'shot-hold'])
+    for (const id of ['import-bookmarks', 'bookmark-name', 'sequence-duration', 'sequence-hold', 'cancel-bookmark-edit', 'shot-duration', 'shot-hold', 'shot-update-pose'])
       document.getElementById(id).disabled = sequence.playing;
     document.getElementById('play-bookmarks').disabled = sequence.playing || !bookmarks.length;
     document.getElementById('stop-bookmarks').disabled = !sequence.playing;
@@ -164,18 +207,17 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
         const timing = sequenceTiming(Number(document.getElementById('shot-duration').value), Number(document.getElementById('shot-hold').value));
         const contentIds = projectStore && document.getElementById('shot-content-custom').checked
           ? [...document.querySelectorAll('#shot-content-list input:checked')].map(input => input.value) : undefined;
-        const updated = cameraBookmark(name.value, { ...bookmarks[editingIndex], ...timing, contentIds });
+        const pose = document.getElementById('shot-update-pose').checked ? camera.pose() : undefined;
+        const updated = updateShot(name.value, bookmarks[editingIndex], timing, contentIds, pose);
         const candidate = bookmarks.map((shot, index) => index === editingIndex ? updated : shot);
-        if (projectStore) serializeProject({ ...projectStore.get(), bookmarks: candidate });
-        else serializeBookmarks(candidate);
-        bookmarks[editingIndex] = updated;
+        stop(); commitBookmarks(candidate);
       }
       else {
         if (bookmarks.length >= MAX_BOOKMARKS) throw new Error('الحد الأقصى 20 لقطة.');
-        bookmarks.push(cameraBookmark(name.value, { ...camera.pose(), ...(projectStore ? readTiming() : {}) }));
+        const shot = cameraBookmark(name.value, { ...camera.pose(), ...(projectStore ? readTiming() : {}) });
+        stop(); commitBookmarks([...bookmarks, shot]);
       }
       resetEdit();
-      persist();
       render();
     } catch (error) { say(error.message); }
   });
@@ -194,29 +236,32 @@ export function mountBookmarkPanel(camera, { beforePlay = () => {}, onShot = () 
   upload.addEventListener('change', async () => {
     const file = upload.files?.[0];
     upload.value = '';
+    const generation = ++uploadGeneration;
     if (!file) return;
     try {
       if (file.size > MAX_BOOKMARK_BYTES) throw new Error('الملف أكبر من الحد المسموح.');
       const incoming = parseBookmarks(await file.text());
+      if (generation !== uploadGeneration) return;
       if (sequence.playing) throw new Error('أوقف العرض قبل الاستيراد.');
       // Import is additive, never silently replaces the user's existing shots.
       if (incoming.length + bookmarks.length > MAX_BOOKMARKS) throw new Error('الاستيراد يتجاوز الحد: 20 لقطة. احذف بعض اللقطات أولًا.');
       resetEdit();
       // Standalone camera files have no associated item definitions; avoid dangling IDs.
-      bookmarks.push(...incoming.map(({ contentIds, ...shot }) => shot));
-      persist();
+      const additions = incoming.map(({ contentIds, ...shot }) => shot);
+      stop(); commitBookmarks([...bookmarks, ...additions]);
       if (incoming.some(shot => shot.contentIds !== undefined)) say('تم استيراد الزوايا دون اختيارات العناصر؛ استخدم ملف المشروع لنقلها.');
       render();
-    } catch (error) { say(error.message); }
+    } catch (error) { if (generation === uploadGeneration) say(error.message); }
   });
   render();
   projectStore?.subscribe((project, reason) => {
     if (reason !== 'replace') { bookmarks = project.bookmarks; return; }
-    stop(); bookmarks = project.bookmarks; loadTiming(project.timing); resetEdit(); render();
+    uploadGeneration++; stop(); bookmarks = project.bookmarks; loadTiming(project.timing); resetEdit(); render();
   });
   return {
     play, playSnapshot, prepare(shot) { beforePlay(); onShot(shot); }, clearPreview: onPlaybackEnd, stop,
     onInterrupt(listener) { interruptListeners.add(listener); return () => interruptListeners.delete(listener); },
     get playing() { return sequence.playing; },
+    get previewing() { return previewActive; },
   };
 }

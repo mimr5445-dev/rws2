@@ -7,7 +7,11 @@
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest delivery — Phase G: video reliability
+## Latest delivery — Phase H: shot workflow
+
+Duplicate shots, opt in to update their saved camera pose, and preview one shot's item subset; preview can be exported as PNG and ends explicitly or on navigation. Shot writes validate before replacing state and old asynchronous part imports cannot append after project replacement. **884 full / 69 focused tests**, **173 build modules** passed; packaged Chromium checked copy/pose/export/import/reload and filtered-versus-restored PNG alongside video regressions. See [phase record](sessions/RW-20261202-016-shot-workflow-phase.md). Phone and Vercel acceptance remain open.
+
+## Previous delivery — Phase G: video reliability
 
 Recording uses a frozen project snapshot, renders first-shot content before creating the capture stream, cancels on scene/project changes and handles resize/early encoder termination without a partial download. **878 full / 63 focused tests**, **171 build modules** passed. Fresh packaged Chromium run and independent FFmpeg decode verified the first encoded frame excludes the test marker and contains credits, and the final frame differs; cancellation during preparation and active recording passed. One concurrent-load HTML-video timing assertion failed in an intermediate run and the harness was made independent of its wall-clock scheduling; that evidence is retained. See [phase record](sessions/RW-20261202-015-video-reliability-phase.md). No physical phone/Vercel or universal playback guarantee.
 

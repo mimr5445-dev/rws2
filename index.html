@@ -36,6 +36,8 @@
       #bookmark-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 6px; }
       #bookmark-list li button:first-child { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; text-align: right; flex: 1; }
       #bookmark-list li button:last-child { flex-shrink: 0; }
+      #shot-pose-label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+      #shot-pose-label input { width: 20px; height: 20px; }
       #shot-content { min-width: 0; border: 1px solid #8fc9c533; border-radius: 6px; }
       #shot-content label { display: flex; align-items: center; gap: 8px; min-height: 44px; overflow-wrap: anywhere; }
       #shot-content input { width: 20px; height: 20px; flex: none; }
@@ -149,8 +151,9 @@
               <label for="shot-duration">انتقال اللقطة (ث)<input id="shot-duration" type="number" min="0.5" max="30" step="0.5" value="2" /></label>
               <label for="shot-hold">توقف اللقطة (ث)<input id="shot-hold" type="number" min="0" max="30" step="0.5" value="2" /></label>
             </div>
+            <label id="shot-pose-label" hidden><input id="shot-update-pose" type="checkbox" /> تحديث الزاوية من الوضع الحالي</label>
             <fieldset id="shot-content" hidden>
-              <legend>عناصر اللقطة أثناء التشغيل</legend>
+              <legend>عناصر اللقطة</legend>
               <label><input id="shot-content-custom" type="checkbox" /> تخصيص العناصر لهذه اللقطة</label>
               <div id="shot-content-list"></div>
             </fieldset>
@@ -161,6 +164,7 @@
             <div class="actions">
               <button id="play-bookmarks" type="button" disabled>تشغيل التسلسل</button>
               <button id="stop-bookmarks" type="button" disabled>إيقاف</button>
+              <button id="finish-shot-preview" type="button" hidden>إنهاء المعاينة</button>
             </div>
             <ul id="bookmark-list" aria-label="اللقطات المحفوظة"></ul>
           </details>

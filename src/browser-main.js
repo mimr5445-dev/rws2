@@ -65,7 +65,7 @@ try {
   viewer.scene.globe.enableLighting = false;
 
   content = mountContentPanel(createContentLayer(viewer), () => playback.stop(), projectStore);
-  mountStillExport(renderer, viewer, manifest.credits, () => { playback.stop(); content.cancel(); });
+  mountStillExport(renderer, viewer, manifest.credits, () => { playback.stop({ keepPreview: true }); content.cancel(); });
   mountVideoExport(renderer, viewer, manifest.credits, playback, projectStore);
   const selectionName = document.getElementById('country-name');
   const focusButton = document.getElementById('focus-country');
