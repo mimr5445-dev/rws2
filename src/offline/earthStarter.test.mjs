@@ -120,3 +120,13 @@ test('starter data pack checksum and country geometry decode are valid', async (
   assert.ok(starter.countries.features.some((f) => f.properties.name === 'Fiji'));
   assert.ok(starter.countries.features.every((f) => f.geometry?.coordinates?.length));
 });
+
+
+test('natural map border overlay is transparent and never paints an ocean or country fill', () => {
+  const countries = { type: 'FeatureCollection', features: [{ type: 'Feature', id: 'x', properties: {},
+    geometry: { type: 'Polygon', coordinates: [[[-20,-20],[20,-20],[20,20],[-20,20],[-20,-20]]] } }] };
+  const canvas = mockCanvas();
+  createEarthTilePainter(countries, { transparent: true, grid: false })({ x: 0, y: 0, level: 0 }, canvas);
+  assert.equal(canvas.calls.fillsRect, 0); assert.equal(canvas.calls.fills, 0);
+  assert.equal(canvas.calls.strokes, 1);
+});

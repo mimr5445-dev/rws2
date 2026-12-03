@@ -64,6 +64,10 @@ User confirmed the altitude-related darkness disappeared after disabling atmosph
 - **Not Started:** implementation/evidence not found.
 - **Unknown:** audit did not establish the answer.
 
+## Latest phase J — visual consistency and resilience
+
+Natural Earth II raster bundled locally with Cesium, transparent generalized borders, saved natural/political style with missing-asset/tile-error fallback, mobile styling, camera framing and best-effort screen-space label separation. The raster is coarse and does not provide actual elevation. Full tests 898/898, offline 83/83, package 175 modules; headless Chromium local/off-origin-blocked run: 106 local responses, no external attempts/errors. See [phase record](sessions/RW-20261202-018-visual-resilience-phase.md). Device, Vercel and redistribution acceptance remain open.
+
 ## Capability/status matrix
 
 | Capability | Status | Evidence / boundary |
@@ -75,7 +79,7 @@ User confirmed the altitude-related darkness disappeared after disabling atmosph
 | Local packaged harness | **Verified in bounded headless test** | Chromium/SwiftShader renders with off-origin HTTP(S) blocked, no observed external requests or errors. See final browser report; not all-device/OS-network certification. |
 | Country borders/place references | **Partial** | Generalized Natural Earth country geometry included. Not authoritative/cadastral; no labels/place-name UI; redistribution review pending. |
 | Offline elevation/terrain | **Not Started** | Ellipsoid only; no elevation samples or terrain tiles in pack. |
-| Satellite imagery | **Not Started** | No raster satellite imagery bundled. Not necessary for first vector-only world overview, but may be considered for licensed regional packs. |
+| Satellite imagery | **Not Started** | No current satellite imagery bundled. Local Natural Earth II shaded-relief raster is illustrative, not a live satellite source. |
 | Local distance measurement | **Partial / code tested; browser pending** | Two user-selected points measured on WGS84 ellipsoid in Phase B. Not nearest-border, capital, road or terrain distance. Conservative near-antipode rejection; phone acceptance pending. |
 | Optional live providers | **Partial / deferred** | Factories/tests exist, but live results unverified. Not a blocker for offline baseline. |
 | Scene authoring Studio | **Not Started** | Helpers exist; no complete editor. |
@@ -97,7 +101,7 @@ User confirmed the altitude-related darkness disappeared after disabling atmosph
 
 - Pack path: `public/data-packs/earth-starter/`; manifest + 1:50m generalized Natural Earth 4.1.0 country geometry distributed by `world-atlas@2.0.2` (756,420 bytes), ISC notice retained.
 - `src/offline/earthStarter.js` decodes topology and paints local canvas base; no runtime package was added.
-- Current Earth surface is WGS84 ellipsoid, not actual terrain. No elevation, satellite image, relief or labels are included.
+- Current Earth surface is WGS84 ellipsoid, not actual terrain. The app now includes local low-resolution Natural Earth II shaded relief and user-authored labels; no elevation samples or current satellite image.
 - Static source check confirms app entry/config points to local assets and has no external URL, but transitive runtime requests require browser verification.
 - Source data is locally bundled under a permissive package notice, not exclusive RWS2-owned data; preserve attribution/provenance and review redistribution rights.
 

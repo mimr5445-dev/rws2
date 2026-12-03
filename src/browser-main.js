@@ -1,3 +1,4 @@
+import { reliefAvailable, mountMapStyle } from './offline/mapStyle.js';
 import { createProjectStore } from './offline/projectStore.js';
 import { mountProjectPanel } from './offline/projectPanel.js';
 import { mountVideoExport } from './offline/videoExport.js';
@@ -19,9 +20,10 @@ const setStatus = (text) => { status.textContent = text; };
 
 try {
   setStatus('Loading local Earth pack…');
-  const [manifestResponse, topologyResponse] = await Promise.all([
+  const [manifestResponse, topologyResponse, reliefReady] = await Promise.all([
     fetch(`${PACK_ROOT}/manifest.json`),
     fetch(`${PACK_ROOT}/countries-50m.json`),
+    reliefAvailable(),
   ]);
   if (!manifestResponse.ok || !topologyResponse.ok)
     throw new Error('The local Earth data pack could not be read.');
@@ -32,26 +34,31 @@ try {
 
   const engine = await createGlobeEngine({
     container: document.getElementById('globe'),
-    imagery: [{
-      kind: 'canvas',
-      tiling: 'geographic',
-      minLevel: 0,
-      maxLevel: 8,
-      tileSize: 256,
-      drawTile: earth.drawTile,
-      credit: { text: manifest.credits },
-    }],
+    imagery: [
+      { kind: 'canvas', tiling: 'geographic', minLevel: 0, maxLevel: 8, tileSize: 256, drawTile: earth.drawTile, credit: { text: manifest.credits } },
+    ],
     terrain: { kind: 'ellipsoid' },
   });
 
   const { renderer } = engine;
   const camera = renderer.camera;
+  // Start with the complete globe centered on the region, rather than a cropped default view.
+  camera.setView({ destination: { lon: 44, lat: 15, height: 23_500_000 }, orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 } });
   const projectStore = createProjectStore({
     getItem: (key) => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
   });
   let content;
   const playback = mountBookmarkPanel(camera, { beforePlay: () => content?.cancel(), onShot: (shot) => content?.previewShot(shot), onPlaybackEnd: () => content?.clearPreview(), projectStore });
   const viewer = cesiumViewerOf(renderer);
+  const political = engine.imagery[0];
+  let relief, borders;
+  if (reliefReady) {
+    // Register error handling before raster requests can settle; political layer is an offline fallback.
+    relief = renderer.globe.imagery.add({ kind: 'xyz', url: '/cesium/Assets/Textures/NaturalEarthII/{z}/{x}/{reverseY}.jpg', tiling: 'geographic', minLevel: 0, maxLevel: 2, tileSize: 256, credit: { text: manifest.credits } });
+    borders = renderer.globe.imagery.add({ kind: 'canvas', tiling: 'geographic', minLevel: 0, maxLevel: 8, tileSize: 256, drawTile: earth.drawBorders });
+    relief.lower(); borders.lower();
+  }
+  mountMapStyle(projectStore, { relief, borders, political }, () => playback.stop(), reliefReady);
   toolsPanel.observeScene(viewer);
   viewer.scene.backgroundColor = Color.fromCssColorString('#030914');
   viewer.scene.globe.baseColor = Color.fromCssColorString('#0a2030');
@@ -64,7 +71,8 @@ try {
   // Solar lighting can put the initial camera on a nearly black night side.
   viewer.scene.globe.enableLighting = false;
 
-  content = mountContentPanel(createContentLayer(viewer), () => playback.stop(), projectStore);
+  const contentLayer = createContentLayer(viewer);
+  content = mountContentPanel(contentLayer, () => playback.stop(), projectStore);
   mountStillExport(renderer, viewer, manifest.credits, () => { playback.stop({ keepPreview: true }); content.cancel(); });
   mountVideoExport(renderer, viewer, manifest.credits, playback, projectStore);
   const selectionName = document.getElementById('country-name');
@@ -125,7 +133,10 @@ try {
   mountCountrySearch(earth.countries, selectCountry);
   document.getElementById('clear-country').addEventListener('click', clearSelection);
   window.addEventListener('pagehide', (event) => {
-    if (!event.persisted && !selectionInput.isDestroyed()) selectionInput.destroy();
+    if (!event.persisted) {
+      if (!selectionInput.isDestroyed()) selectionInput.destroy();
+      contentLayer.destroy();
+    }
   });
 
   const worldView = () => camera.flyTo(
@@ -139,7 +150,7 @@ try {
     { lon: 44.2075, lat: 15.3694, height: 5_400_000 },
     {
       durationS: 1.6,
-      orientation: { heading: 0.12, pitch: -0.72, roll: 0 },
+      orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 },
     },
   );
   document.getElementById('world-view').addEventListener('click', () => { playback.stop(); content.cancel(); void worldView(); });

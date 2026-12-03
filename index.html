@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#030914" />
     <title>RWS2 Earth Stage</title>
     <style>
-      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+      :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; --ink: #edf8f6; --muted: #9ebcb8; --accent: #74e4c9; --edge: #8bc7be32; }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
       html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #030914; color: #d8e9e7; }
@@ -14,24 +14,28 @@
       #map-area { position: relative; min-height: 0; min-width: 0; overflow: hidden; }
       #globe { position: absolute; inset: 0; }
       button, input, summary { font: inherit; }
-      button { min-height: 44px; border: 1px solid #8fc9c533; border-radius: 9px; padding: 8px 12px; background: #102632; color: #d8e9e7; cursor: pointer; }
-      button:hover { background: #19353b; }
+      button { min-height: 44px; border: 1px solid var(--edge); border-radius: 12px; padding: 8px 14px; background: #142c37; color: var(--ink); cursor: pointer; font-weight: 600; transition: background .16s, border-color .16s; }
+      button:hover { background: #20414a; border-color: #8bc7be77; }
       button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #ffe39a; outline-offset: 2px; }
       button:disabled { opacity: .4; cursor: default; }
-      #tools-toggle { position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 7px; background: #06111ee8; box-shadow: 0 4px 20px #0006; }
+      #tools-toggle { position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; color: var(--accent); border-radius: 15px; background: #071b26ed; box-shadow: 0 8px 24px #0008, inset 0 1px #ffffff1a; }
       #tools-toggle svg { width: 20px; height: 20px; }
-      #tools-panel { min-height: 0; max-height: 42vh; max-height: 42dvh; overflow: auto; overscroll-behavior: contain; padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: #06111e; border-top: 1px solid #8fc9c544; }
+      #tools-panel { min-height: 0; max-height: 42vh; max-height: 42dvh; overflow: auto; overscroll-behavior: contain; padding: 12px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: linear-gradient(160deg, #102a34, #071722 70%); border-top: 1px solid #9ed9d066; box-shadow: 0 -8px 26px #0006; }
       .tools-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-      .tools-header strong { font-size: 14px; }
+      .tools-header strong { font-size: 16px; color: var(--ink); letter-spacing: .01em; }
       #tools-close { font-size: 24px; line-height: 1; width: 44px; padding: 0; }
       .tools-content { width: 100%; max-width: 960px; margin: auto; display: grid; gap: 10px; }
+      .tools-content > details { min-width: 0; padding: 0 12px; background: #0c202a; border: 1px solid #7ebdb32b; border-radius: 14px; }
+      .tools-content > details[open] { padding-bottom: 12px; border-color: #74e4c94d; }
+      .tools-content > details > summary { font-weight: 700; color: #d9eeea; }
+      .tools-content > details > summary::marker { color: var(--accent); }
       .controls, .actions { display: flex; flex-wrap: wrap; gap: 6px; }
       #country-panel { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       #country-name { margin-inline-end: auto; font-size: 16px; overflow-wrap: anywhere; }
-      #bookmark-panel { border-top: 1px solid #8fc9c522; padding-top: 8px; min-width: 0; }
+      #bookmark-panel { min-width: 0; }
       summary { cursor: pointer; min-height: 44px; padding: 10px 0; }
       label { font-size: 13px; }
-      input[type="text"] { width: 100%; margin: 6px 0 8px; padding: 10px; background: #102632; border: 1px solid #83cabb66; border-radius: 6px; color: white; min-height: 44px; }
+      input[type="text"] { width: 100%; margin: 6px 0 8px; padding: 10px; background: #071923; border: 1px solid #83cabb55; border-radius: 10px; color: white; min-height: 44px; }
       #bookmark-list { padding: 0; margin: 8px 0; list-style: none; }
       #bookmark-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 6px; }
       #bookmark-list li button:first-child { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; text-align: right; flex: 1; }
@@ -52,7 +56,9 @@
       #content-list li { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
       #content-list li span { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
       #content-color { width: 52px; min-height: 44px; background: transparent; border: 0; }
-      button[aria-pressed="true"] { border-color: #ffe39a; color: #ffe39a; }
+      button[aria-pressed="true"] { border-color: #74e4c9; color: #071c22; background: #74e4c9; }
+      #map-style-message { font-size: 12px; color: #ffd18a; margin: 0; }
+      #map-style-message:empty { display: none; }
       #project-panel p { font-size: 12px; color: #afc9c7; }
       #project-message:empty { display: none; }
       #project-confirmation { border: 1px solid #ffe39a88; padding: 8px; border-radius: 8px; }
@@ -72,7 +78,6 @@
         <div id="globe" aria-label="كرة أرضية محلية قابلة للتحريك"></div>
         <button id="tools-toggle" type="button" aria-label="فتح الأدوات" aria-controls="tools-panel" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#06111e"/><circle cx="15" cy="17" r="3" fill="#06111e"/></svg>
-          <span>أدوات</span>
         </button>
       </div>
       <section id="tools-panel" aria-label="أدوات الكرة الأرضية" hidden>
@@ -98,6 +103,11 @@
             </div>
             <p id="project-message" role="status" aria-live="polite"></p>
           </details>
+          <nav class="controls" aria-label="مظهر الخريطة">
+            <button id="map-natural" type="button" aria-pressed="true">طبيعية</button>
+            <button id="map-political" type="button" aria-pressed="false">سياسية</button>
+          </nav>
+          <p id="map-style-message" role="status" aria-live="polite"></p>
           <nav class="controls" aria-label="وجهات الكاميرا">
             <button id="world-view" type="button">العالم</button>
             <button id="sanaa-view" type="button">صنعاء</button>

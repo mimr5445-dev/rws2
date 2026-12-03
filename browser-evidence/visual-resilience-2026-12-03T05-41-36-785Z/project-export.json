@@ -1,0 +1,89 @@
+{
+  "format": "rws2-project",
+  "version": 1,
+  "name": "Local test project",
+  "bookmarks": [
+    {
+      "name": "Yemen shot",
+      "lon": 47.87147871478717,
+      "lat": 15.802908862657029,
+      "height": 1612359.7649692213,
+      "heading": 6.283185307179586,
+      "pitch": -1.5707963267948966,
+      "roll": 0,
+      "durationS": 1,
+      "holdS": 0,
+      "contentIds": [
+        "7755cd27-b960-4012-b3d8-6128a7e850a9",
+        "ab3f6137-cd1e-4db7-9280-cda33763cb20"
+      ]
+    },
+    {
+      "name": "World duplicate",
+      "lon": 0,
+      "lat": 17.00000000000001,
+      "height": 23500000,
+      "heading": 6.283185307179586,
+      "pitch": -1.5707963267948966,
+      "roll": 0,
+      "durationS": 1,
+      "holdS": 0,
+      "contentIds": [
+        "7755cd27-b960-4012-b3d8-6128a7e850a9",
+        "ab3f6137-cd1e-4db7-9280-cda33763cb20"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "36906f0d-c72a-4762-9058-500c17ce1ad5",
+      "kind": "marker",
+      "title": "Local test marker",
+      "color": "#ff00ff",
+      "points": [
+        {
+          "lon": 47.87147863237953,
+          "lat": 15.80576577482739
+        }
+      ]
+    },
+    {
+      "id": "7755cd27-b960-4012-b3d8-6128a7e850a9",
+      "kind": "circle",
+      "title": "Local test range",
+      "color": "#00ddff",
+      "points": [
+        {
+          "lon": 46.987668139654545,
+          "lat": 14.944710477828764
+        },
+        {
+          "lon": 48.224863611753484,
+          "lat": 14.946543144820577
+        }
+      ]
+    },
+    {
+      "id": "ab3f6137-cd1e-4db7-9280-cda33763cb20",
+      "kind": "arrow",
+      "title": "Local test arrow",
+      "color": "#ff5555",
+      "points": [
+        {
+          "lon": 45.35922741108806,
+          "lat": 17.17116285678108
+        },
+        {
+          "lon": 49.842557961266785,
+          "lat": 17.174864530730986
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "durationS": 2,
+    "holdS": 2
+  },
+  "contentVisible": true,
+  "mapStyle": "natural"
+}
