@@ -11,7 +11,11 @@ Task states: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `DONE`, `PA
 | `RW-NEXT-003` | P2 | Project Operations / Integrator | **BACKLOG** | Independent fresh-agent onboarding dry run. | `docs/**`, `AGENTS.md`, `GEMINI.md` only |
 | `RW-NEXT-004` | P2 | Project Operations / Source-mapping reviewer | **BACKLOG** | Per-file upstream lineage/license/local-change mapping. | `docs/source-mapping/**` only |
 | `RW-NEXT-005` | P3 | Project Operations / Integrator | **BACKLOG** | Investigate empty `src/src/geo/`; do not remove without review. | Research first; cleanup only after explicit task |
-| `RW-NEXT-006` | P0 | Data & Geospatial / Integrator | **PARTIAL** | First movable offline Earth pack implemented; tests/build pass. Pending real browser/network-disabled visual acceptance and data redistribution review. No elevation or satellite imagery yet. | `public/data-packs/earth-starter/**`, `src/offline/**`, `src/browser-main.js`, `src/offline/*.test.mjs`, `index.html`, relevant `docs/**` |
+| `RW-NEXT-006` | P0 | Data & Geospatial / Integrator | **PARTIAL** | First movable offline Earth pack implemented; tests/build pass. Headless packaged browser acceptance under off-origin blocking passed; user-device acceptance and data redistribution review remain. No elevation or satellite imagery yet. | `public/data-packs/earth-starter/**`, `src/offline/**`, `src/browser-main.js`, `src/offline/*.test.mjs`, `index.html`, relevant `docs/**` |
+
+## Latest acceptance update
+
+Phase C now includes packaged local startup and PNG output; 856 tests/build/package pass. Real headless Chromium rendering and interaction passed under off-origin HTTP(S) blocking, zero external attempts/errors, 32 local responses. See [browser evidence](../../browser-evidence/LOCAL-PACKAGE-VALIDATION-AR.md). Underlying data rights and user-device acceptance remain open, so RW-NEXT-006 stays PARTIAL. Earlier implementation notes below are historical and their browser-unavailable statements are superseded by this update.
 
 ## RW-NEXT-006 — Offline Earth starter pack
 

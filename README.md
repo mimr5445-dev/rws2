@@ -156,3 +156,9 @@ MIT, preserving the upstream copyright; see `LICENSE`.
 `THIRD_PARTY_NOTICES.md` records Cesium, kdbush, imagery/terrain providers,
 and the bundled star/Milky Way data provenance. The sky data is the only
 non-source data included (about 298 KB).
+
+## Local runtime package and still output
+
+`npm run package:local` builds an ignored `artifacts/rws2-local.tar.gz` containing the static site, a Node-only local server, startup guide and notices. With Node and a WebGL2 browser already installed, runtime needs no npm install. See [Arabic local startup guide](docs/operations/LOCAL-RUN-AR.md). This is not a phone PWA. PNG export is available inside the collapsed tools panel; it includes data attribution and excludes HTML controls.
+
+A bounded packaged-browser/off-origin-blocking run now passes; see [exact evidence and limits](browser-evidence/LOCAL-PACKAGE-VALIDATION-AR.md). This does not establish all-device offline behavior or finish data redistribution review.

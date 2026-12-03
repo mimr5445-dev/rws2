@@ -1,38 +1,26 @@
 # Next-session handoff
 
-**Project:** RWS2 Offline-First Geospatial Scene Engine → Cinematic Runtime → future Studio
-**Branch:** `arena/5f304afc-rws2` (active; remain here).
-**Code baseline:** `b6048ff`; offline Earth starter changes are uncommitted on this branch.
-**Preserved pre-existing work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` is untracked historical work; preserve it and do not reset/clean the workspace.
+- Work only on active branch `arena/5f304afc-rws2`; use `git status`/`git log` for current HEAD. Development is delivered in coherent phase packages, with merge needed before user can preview through Vercel.
+- Preserve `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` untouched and excluded from commits unless user explicitly directs otherwise.
+- User uses a phone. Keep only the small tools toggle over the map; tools reserve a separate bottom row, close with X, stay collapsed initially. No floating explanatory panels or permanent diagnostics.
 
-## Product direction
+## Implemented
 
-The user wants a locally loaded static globe to use as a stage for explanatory geography/history/politics/conflict scenes, not live intelligence or continuous monitoring. Online providers are not a baseline dependency. See [`../architecture/decisions/ADR-0004-offline-first-static-world.md`](../architecture/decisions/ADR-0004-offline-first-static-world.md).
+Local Natural Earth generalized country basemap over WGS84 ellipsoid; readable atmosphere-disabled setup; selection/source-language search; camera bookmarks/rename/reorder/sequence; user-authored titled markers/two-point routes/WGS84 ellipsoid measurement with content import/export; PNG scene export; portable local runtime packaging. No elevation or satellite imagery, no video or PWA. Content files and camera bookmark files remain separate. Global sequence timing is session-only. Saved work is origin/browser-specific.
 
-## First offline pack implemented
+## Latest verification
 
-- `public/data-packs/earth-starter/`: generalized 1:50m Natural Earth country geography (756,420 bytes), manifest/checksum, README and included ISC notice.
-- `src/offline/earthStarter.js`: TopoJSON decoder and local canvas painter for country fills, outlines and graticule.
-- `src/browser-main.js` + `index.html`: harness uses local canvas imagery on a WGS84 ellipsoid; WORLD/SANAA camera buttons; Cesium drag/zoom controls remain available.
-- No runtime dependency added and no remote imagery URL configured in this harness.
-- **Not included:** real elevation, terrain tiles, relief data, satellite imagery or labels. Boundaries are generalized for context, not official/cadastral measurements. Data redistribution review remains.
+- 856 full-suite tests, 41 focused offline tests passed; build passed, 169 modules.
+- `npm run package:local` produces ignored artifacts/rws2-local and tar.gz/checksum; runtime Node only (browser/Node preinstalled).
+- A real headless Chromium test now passed on the packaged local server with fresh context, off-origin HTTP(S) blocked, cache disabled by routing and service workers blocked: 32 local responses, zero off-origin attempts or page/console errors. Screenshot and PNG output inspected. This supersedes earlier browser-binary-unavailable notes.
+- See [browser evidence](../../browser-evidence/LOCAL-PACKAGE-VALIDATION-AR.md), [phase session](sessions/RW-20261202-011-local-output-phase.md), [local startup guide](LOCAL-RUN-AR.md). QA packages are in /tmp/rws2-browser, not app dependencies; NSS/NSPR needed LD_LIBRARY_PATH=/tmp/al2023/lib. Script creates new dated evidence directories.
+- Historical evidence is preserved; final accepted test run is the one linked by browser report. Runner clock supplied evidence timestamps.
 
-## Validation and gap
+## Next acceptance/actions
 
-- `npm test`: **821 passed, 0 failed, 5 suites**.
-- `npm run build`: **passed, 159 modules transformed**.
-- Local HTTP smoke: HTML, JS modules, manifest and TopoJSON returned 200 from Vite on port 5174.
-- Full tests include six new tests for TopoJSON, tiling/painter, local-only entry references and pack checksum.
-- A real browser and network-disabled request log **have not been run**. `playwright-core` is installed but no Chromium executable is available. HTTP 200 and mock-canvas tests are not visual proof. The Vite preview is running under the process label **Offline Earth Stage** on port 5174.
+1. After merge, user confirms PNG download and current phone UI on Vercel. Do not infer successful deployment from merge.
+2. Test local runtime on a real user computer/browser with external networking blocked; import user's backup files from Vercel explicitly. Headless Linux viewport checks are not touch/Android acceptance.
+3. Resolve underlying Natural Earth data redistribution review before wider/commercial distribution; this remains open, so broad pack acceptance is PARTIAL.
+4. Choose next coherent product package: unified scene document/timeline, then separately scoped video encoding. Do not promise video from PNG/camera playback.
 
-## Continue RW-NEXT-006 — status PARTIAL
-
-**First action:** open the preview in a browser and verify the 3D globe/borders, dragging/rotation, wheel zoom, WORLD/SANAA buttons, console and render loop. Then block external networking and cold-start; inspect network requests for zero off-origin map/data requests. Save a screenshot and dated browser report without overwriting historical evidence.
-
-**Acceptance still open:** actual visible local geography; movement controls; successful offline cold start; no remote requests; source/date/credits visible; redistribution review. If browser access remains unavailable, keep status PARTIAL. Ellipsoid is not terrain; no satellite imagery is bundled.
-
-Task card: [`ACTIVE-TASKS.md`](ACTIVE-TASKS.md). Pack notes: `public/data-packs/earth-starter/README.md`. Session record: [`sessions/RW-20261202-003-earth-starter-pack.md`](sessions/RW-20261202-003-earth-starter-pack.md).
-
-## Follow-on
-
-After offline acceptance, define and implement local distance measurement semantics/tooling. Then assess optional regional terrain/imagery data and source rights. Keep data bundles small, versioned and licensed. Live-provider task `RW-NEXT-001` stays deferred. Separate backlog: Node support discrepancy, fresh-agent onboarding, source map, empty `src/src/geo/` investigation.
+No live intelligence or monitoring requirement; online providers remain optional/deferred. Source-lineage review, Node metadata discrepancy and other backlog items remain separately tracked in ACTIVE-TASKS.

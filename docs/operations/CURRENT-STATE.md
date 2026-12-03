@@ -2,12 +2,16 @@
 
 **Repository:** `mimr5445-dev/rws2`
 **Branch:** `arena/5f304afc-rws2` (active; remain here)
-**HEAD:** `b6048ff` (merged extraction base; offline Earth implementation and direction updates are uncommitted)
+**HEAD:** use `git rev-parse HEAD`; phases A/B merged, Phase C local-output work tracked in this branch
 **Merged governance PR:** #2, merge commit `69425443b39f21eeacd661b85469802fa3d05738`.
 **Preserved user work:** `browser-evidence/REAL-PROVIDER-VALIDATION-AR.md` remains untracked; preserve it.
 **Current goal:** local/offline static globe stage for explanatory geography/history/politics/conflict scenes. Online providers are optional and not a baseline requirement.
 
-## Latest delivery — Phase B: explanatory content
+## Latest delivery — Phase C: PNG and packaged local runtime
+
+PNG export and a standalone local Node runtime bundle are implemented. **856 full tests / 41 focused offline tests passed**, build/package passed (**169 modules**). A fresh headless Chromium 158 context successfully cold-started the packaged site with all off-origin HTTP(S) requests blocked, routing disabling cache and service workers blocked: **32 local responses, zero off-origin attempts, zero page/console errors**. Globe/drawer/Yemen focus/marker/PNG/zoom/drag/reload/WORLD/SANAA passed. See [browser evidence](../../browser-evidence/LOCAL-PACKAGE-VALIDATION-AR.md), [phase record](sessions/RW-20261202-011-local-output-phase.md), [local startup](LOCAL-RUN-AR.md). This supersedes earlier unavailable-browser notes, not a physical offline phone test. Vercel deployment/user phone acceptance and data redistribution review remain open. No PWA or video export.
+
+## Previous delivery — Phase B: explanatory content
 
 Local markers/titles, two-point routes and WGS84 ellipsoid surface measurement now have click-to-create tools, title/color editing, deletion, show/hide, local persistence and validated additive JSON import/export. Content files are separate from camera-bookmark files, not a full Studio/video document. Nearly antipodal measurements are explicitly rejected. Latest verification: **852 full-suite tests**, **37 focused offline tests**, build **168 modules**, all passed. Phone/Vercel visual acceptance, actual deployment and offline browser proof remain pending. See [content-phase session](sessions/RW-20261202-010-scene-content-phase.md). Earlier test results below are historical.
 
@@ -43,8 +47,8 @@ User confirmed the altitude-related darkness disappeared after disabling atmosph
 | WGS84 geodesy/math | **Verified (code/tests)** | `src/geo/`; full Node suite passed. Not external geodetic certification. |
 | Renderer abstraction and Cesium adapter | **Verified (code/tests/build)** | `src/render/contract/`, Cesium and stub adapters; Cesium is the only production renderer found. |
 | Camera/scene v7 foundation | **Verified (Node tests); Reported (browser)** | Camera, timeline, validation and queue exist; not a complete Studio/Director API. |
-| Offline Earth starter pack | **Partial** | Local 1:50m generalized country geography; 241 feature geometries decode and SHA-256 matches manifest. No actual browser-render proof yet. |
-| Local smoke harness configuration | **Partial / source and HTTP checked** | Uses local canvas imagery from the pack plus ellipsoid; local app/asset endpoints return 200. No Chromium/WebGL runtime test or external-network-disabled request log. |
+| Offline Earth starter pack | **Partial / legal and device acceptance** | Local geometry decoded/checksummed; packaged headless browser cold-start/render passed under off-origin blocking. Physical user-device testing and redistribution review remain. |
+| Local packaged harness | **Verified in bounded headless test** | Chromium/SwiftShader renders with off-origin HTTP(S) blocked, no observed external requests or errors. See final browser report; not all-device/OS-network certification. |
 | Country borders/place references | **Partial** | Generalized Natural Earth country geometry included. Not authoritative/cadastral; no labels/place-name UI; redistribution review pending. |
 | Offline elevation/terrain | **Not Started** | Ellipsoid only; no elevation samples or terrain tiles in pack. |
 | Satellite imagery | **Not Started** | No raster satellite imagery bundled. Not necessary for first vector-only world overview, but may be considered for licensed regional packs. |
@@ -62,7 +66,7 @@ User confirmed the altitude-related darkness disappeared after disabling atmosph
 | `npm test` | **PASS: 821 tests, 0 failures, 5 suites** | Node v22.22.3; code and deterministic offline-pack tests. |
 | `npm run build` | **PASS: 159 modules transformed** | Vite 6.4.4; includes local data pack in build. |
 | Local HTTP smoke | **PASS: HTTP 200** | Page, app module, offline module, pack manifest and TopoJSON on local Vite port 5174. |
-| Real browser with internet disabled | **NOT RUN** | `playwright-core` exists; Chromium executable absent. Visual/WebGL/no-external-request acceptance remains open. |
+| Real browser with off-origin HTTP(S) blocked | **PASS (headless bounded scope)** | Packaged local server, fresh Chromium/SwiftShader context, 32 local responses and zero external attempts/errors; screenshots and PNG. Not physical phone or whole-OS offline proof. |
 | Data redistribution review | **NOT DONE** | Package notice/provenance retained; separate review of underlying data rights needed before wider/commercial distribution. |
 
 ## Pack and provenance
@@ -79,6 +83,6 @@ User confirmed the altitude-related darkness disappeared after disabling atmosph
 
 ## Next action and risks
 
-`RW-NEXT-006` is **PARTIAL**. Open the live preview, verify the actual globe/borders and movement controls, then repeat cold start with external networking blocked and capture screenshot/console/network requests. Do not claim offline browser acceptance until this is done.
+`RW-NEXT-006` remains **PARTIAL** for redistribution review and broader device acceptance. Bounded headless local-start/render/request evidence now exists; verify actual phone/Vercel PNG behavior and a user computer local run next. Do not generalize one headless environment to all devices or physical offline certification.
 
 Remaining risks: generalized borders may not suit precise measurements; measurement semantics are not defined; terrain/imagery data packs need source/license/size review; Node engine declaration still differs from README; empty `src/src/geo/` remains a separate backlog item.

@@ -1,3 +1,4 @@
+import { mountStillExport } from './offline/stillExport.js';
 import { createContentLayer } from './offline/contentLayer.js';
 import { mountContentPanel } from './offline/contentPanel.js';
 import { mountCountrySearch } from './offline/countrySearch.js';
@@ -58,6 +59,7 @@ try {
   viewer.scene.globe.enableLighting = false;
 
   content = mountContentPanel(createContentLayer(viewer), () => playback.stop());
+  mountStillExport(renderer, viewer, manifest.credits, () => { playback.stop(); content.cancel(); });
   const selectionName = document.getElementById('country-name');
   const focusButton = document.getElementById('focus-country');
   const selectedOutlines = [];

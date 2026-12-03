@@ -13,7 +13,9 @@
     "test:unit": "node --test 'src/**/*.test.mjs'",
     "build": "vite build",
     "dev": "vite --host 0.0.0.0 --port 5173",
-    "preview": "vite preview --host 0.0.0.0 --port 4173"
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "package:local": "npm run build && node scripts/package-local.mjs",
+    "serve:local": "node scripts/local-server.mjs dist"
   },
   "dependencies": {
     "cesium": "1.138.0",
