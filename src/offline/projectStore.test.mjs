@@ -102,3 +102,16 @@ test('invalid and racing project file reads cannot replace or revive an old prev
     get('confirm-project-import').click(); assert.equal(store.get().name, 'مشروع جديد');
   });
 });
+
+
+test('shot content subsets round-trip; legacy shots use all content; invalid references fail atomically', () => {
+  const custom = { ...project(), bookmarks: [{ ...shot, contentIds: ['one'] }, { ...shot, name: 'empty', contentIds: [] }, shot] };
+  assert.deepEqual(parseProject(serializeProject(custom)), custom);
+  const store = createProjectStore(storage()); store.replace(custom);
+  for (const contentIds of [['missing'], ['one', 'one'], ['invalid id'], 'one']) {
+    assert.throws(() => store.replace({ ...custom, bookmarks: [{ ...shot, contentIds }] }));
+    assert.deepEqual(store.get(), custom);
+  }
+  assert.deepEqual(store.get().bookmarks[1].contentIds, []);
+  assert.equal(store.get().bookmarks[2].contentIds, undefined);
+});

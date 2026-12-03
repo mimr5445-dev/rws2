@@ -1,0 +1,38 @@
+{
+  "format": "rws2-project",
+  "version": 1,
+  "name": "Local test project",
+  "bookmarks": [
+    {
+      "name": "Yemen shot",
+      "lon": 47.87147871478717,
+      "lat": 15.802908862657029,
+      "height": 1612359.7649692213,
+      "heading": 6.283185307179586,
+      "pitch": -1.5707963267948966,
+      "roll": 0,
+      "durationS": 1,
+      "holdS": 0,
+      "contentIds": []
+    }
+  ],
+  "items": [
+    {
+      "id": "05b546aa-8c39-45ed-b3a1-945ef532faa1",
+      "kind": "marker",
+      "title": "Local test marker",
+      "color": "#ffe39a",
+      "points": [
+        {
+          "lon": 47.87147863237954,
+          "lat": 15.805765774827396
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "durationS": 2,
+    "holdS": 2
+  },
+  "contentVisible": true
+}

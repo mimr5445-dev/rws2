@@ -36,6 +36,10 @@
       #bookmark-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 6px; }
       #bookmark-list li button:first-child { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; text-align: right; flex: 1; }
       #bookmark-list li button:last-child { flex-shrink: 0; }
+      #shot-content { min-width: 0; border: 1px solid #8fc9c533; border-radius: 6px; }
+      #shot-content label { display: flex; align-items: center; gap: 8px; min-height: 44px; overflow-wrap: anywhere; }
+      #shot-content input { width: 20px; height: 20px; flex: none; }
+      #shot-content-list { max-height: 180px; overflow: auto; }
       .timing { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
       .timing label { display: flex; align-items: center; gap: 5px; }
       .timing input { width: 64px; min-height: 44px; padding: 6px; background: #102632; color: white; border: 1px solid #8fc9c533; border-radius: 6px; }
@@ -145,6 +149,11 @@
               <label for="shot-duration">انتقال اللقطة (ث)<input id="shot-duration" type="number" min="0.5" max="30" step="0.5" value="2" /></label>
               <label for="shot-hold">توقف اللقطة (ث)<input id="shot-hold" type="number" min="0" max="30" step="0.5" value="2" /></label>
             </div>
+            <fieldset id="shot-content" hidden>
+              <legend>عناصر اللقطة أثناء التشغيل</legend>
+              <label><input id="shot-content-custom" type="checkbox" /> تخصيص العناصر لهذه اللقطة</label>
+              <div id="shot-content-list"></div>
+            </fieldset>
             <div class="timing">
               <label for="sequence-duration">انتقال افتراضي (ث)<input id="sequence-duration" type="number" min="0.5" max="30" step="0.5" value="2" /></label>
               <label for="sequence-hold">توقف افتراضي (ث)<input id="sequence-hold" type="number" min="0" max="30" step="0.5" value="2" /></label>

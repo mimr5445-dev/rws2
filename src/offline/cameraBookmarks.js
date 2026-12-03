@@ -22,6 +22,13 @@ export function cameraBookmark(name, pose) {
       result[key] = pose[key];
     }
   }
+  if (pose.contentIds !== undefined) {
+    if (!Array.isArray(pose.contentIds) || pose.contentIds.length > 100 ||
+        pose.contentIds.some(id => typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) ||
+        new Set(pose.contentIds).size !== pose.contentIds.length)
+      throw new Error('قائمة عناصر اللقطة غير صالحة.');
+    result.contentIds = [...pose.contentIds];
+  }
   return result;
 }
 

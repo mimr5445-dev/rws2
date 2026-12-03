@@ -107,3 +107,13 @@ test('per-shot timings override defaults including zero hold, without losing leg
   assert.equal([...timers.values()][0].ms, 1000);
   tick(); assert.equal(await done, 'complete');
 });
+
+
+test('shot validation snapshots custom content ids while preserving empty and legacy selection', async () => {
+  const { sequence, flights } = fixture();
+  const selected = { ...shot('selected'), contentIds: ['first'] };
+  const done = sequence.play([selected], { durationS: 1, holdS: 0 });
+  selected.contentIds.push('second');
+  flights[0].finish(); assert.equal(await done, 'complete');
+  await assert.rejects(sequence.play([{ ...shot('bad'), contentIds: ['bad id'] }]));
+});
